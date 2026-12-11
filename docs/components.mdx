@@ -1,6 +1,6 @@
 ---
 title: 🧩 Components
-description: Messages, text, layout, badges, pills, boxes, and tables.
+description: Messages, text, layout, badges, pills, boxes, tables, key/value blocks, lists and tallies.
 ---
 
 ## 💬 Messages
@@ -148,3 +148,61 @@ shui table \
 │ python  │ 3.12.0   │  outdated│
 └─────────┴──────────┴──────────┘
 ```
+
+## 🔑 Key/value
+
+An aligned block of facts: keys muted, values bright, every value aligned to the
+longest key. No colon: the alignment says which is which, with or without colour.
+
+```zsh
+shui kv Profile default-release Version 128.0 "Sync folder" "~/pCloud/Firefox"
+```
+
+```console
+  Profile      default-release
+  Version      128.0
+  Sync folder  ~/pCloud/Firefox
+```
+
+`--indent=N` (default 2) and `--key-width=N` (default: the longest key). An odd
+number of arguments exits 1.
+
+## 📋 List
+
+One item per line. `--label` adds a header carrying the state's shape, the word
+and the count, so the meaning survives without colour.
+
+```zsh
+shui list --state=error --label="casks failed" firefox zoom
+shui list node bun
+```
+
+```console
+  ✗ casks failed (2)
+    › firefox
+    › zoom
+  › node
+  › bun
+```
+
+States: `success` `error` `warning` `info` `muted`. Without `--label`, each item
+carries the state's shape instead; give a label whenever the state means
+something the items do not say themselves. An empty list prints nothing, header
+included, so callers need no guard.
+
+## 🧮 Tally
+
+A one-line summary of counts. Each segment is `<state>:<count>:<word>` and renders
+as shape, count and word; the word carries the meaning.
+
+```zsh
+shui tally success:3:new success:2:updated warning:1:"left as-is" error:0:failed
+```
+
+```console
+✓ 3 new · ✓ 2 updated · ⚠ 1 left as-is
+```
+
+Zero segments are dropped (`--zero` keeps them). When every count is zero the line
+reads `--empty` (default `nothing to do`). shui does not pluralise: choose words
+that need no plural. Under the `ascii` icon set segments are joined by a comma.

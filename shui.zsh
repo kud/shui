@@ -151,6 +151,9 @@ BLOCKS
   shui banner <type> <title> [content]
   shui table [--sep=<char>] <header> [<row>…]
   shui row [--tag-width=N] [--name-width=N] <variant> <tag> <name> [<detail>]
+  shui kv [--indent=N] [--key-width=N] <key> <value> [<key> <value>…]
+  shui list [--state=<state>] [--label=<text>] [--indent=N] <item>…
+  shui tally [--zero] [--empty=<text>] [--indent=N] <state>:<count>:<word>…
 
 PROGRESS
   shui progress <current> <total> [--width=N] [--label=<text>] [--filled-char=X] [--empty-char=Y] [--inline] [--iterm=normal|success|error|warning|indeterminate|clear]
@@ -287,6 +290,21 @@ _shui_help_cmd() {
       echo "Variants: success error warning info muted"
       echo "Unlike table, rows print as they happen — for reporting item by item."
       echo "Example: shui row success added GITHUB_TOKEN \"stored in the vault\"" ;;
+    kv)
+      echo "Usage: shui kv [--indent=N] [--key-width=N] <key> <value> [<key> <value>…]"
+      echo "An aligned key/value block: muted keys, bright values, aligned to the longest key."
+      echo "Example: shui kv Profile default-release Version 128.0" ;;
+    list)
+      echo "Usage: shui list [--state=<state>] [--label=<text>] [--indent=N] <item>…"
+      echo "One item per line. --label adds a header with the state glyph and the count."
+      echo "States: success error warning info muted. Prints nothing for an empty list."
+      echo "Example: shui list --state=error --label=\"casks failed\" firefox zoom" ;;
+    tally)
+      echo "Usage: shui tally [--zero] [--empty=<text>] [--indent=N] <state>:<count>:<word>…"
+      echo "One summary line: shape, count and word per segment, joined by a dot."
+      echo "Zero counts are dropped unless --zero; all zero prints --empty (default: nothing to do)."
+      echo "States: success error warning info muted."
+      echo "Example: shui tally success:3:new success:2:updated error:1:failed" ;;
     progress)
       echo "Usage: shui progress <current> <total> [--width=N] [--label=<text>] [--filled-char=X] [--empty-char=Y] [--inline] [--iterm=<state>]"
       echo "Adds a newline by default. Use --inline for loop-based updates."
@@ -382,6 +400,9 @@ shui() {
     banner)       _shui_banner      "$@" ;;
     table)        _shui_table       "$@" ;;
     row)          _shui_row         "$@" ;;
+    kv)           _shui_kv          "$@" ;;
+    list)         _shui_list        "$@" ;;
+    tally)        _shui_tally       "$@" ;;
     progress)     _shui_progress    "$@" ;;
     spinner)      _shui_spinner     "$@" ;;
     spinner-tick) _shui_spinner_tick "$@" ;;
