@@ -91,6 +91,16 @@ shui usage --name=tmp --summary="temporary file manager" \
   --example="tmp clean --dry-run|list what would be trashed" \
   --example="tmp prune --older 14" \
   --see="ambre tools --help"
+# ── Summary blocks ────────────────────────────────────────────────────────────
+
+shui subtitle "Key/value, list, tally"
+
+shui kv Profile default-release Version 128.0 "Sync folder" "~/pCloud/Firefox"
+shui spacer
+shui list --state=error --label="casks failed" firefox zoom
+shui list node bun python
+shui spacer
+shui tally success:3:new success:2:updated warning:1:"left as-is" error:0:failed
 
 # ── Progress ──────────────────────────────────────────────────────────────────
 
