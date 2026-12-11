@@ -48,6 +48,9 @@ _shui() {
     'banner:titled banner block'
     'table:pipe-separated column table'
     'row:streaming status row'
+    'kv:aligned key/value block'
+    'list:bulleted list with an optional state header'
+    'tally:one-line summary of counts per state'
     # progress
     'progress:render a progress bar'
     'spinner:run a command under a spinner'

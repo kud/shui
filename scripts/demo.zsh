@@ -76,6 +76,17 @@ shui table \
   "python|3.12.0|$(shui badge warning outdated)" \
   "ruby|2.7.0|$(shui badge error EOL)"
 
+# ── Summary blocks ────────────────────────────────────────────────────────────
+
+shui subtitle "Key/value, list, tally"
+
+shui kv Profile default-release Version 128.0 "Sync folder" "~/pCloud/Firefox"
+shui spacer
+shui list --state=error --label="casks failed" firefox zoom
+shui list node bun python
+shui spacer
+shui tally success:3:new success:2:updated warning:1:"left as-is" error:0:failed
+
 # ── Progress ──────────────────────────────────────────────────────────────────
 
 shui subtitle "Progress"
