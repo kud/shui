@@ -1,0 +1,35 @@
+# Timeline fixtures
+
+The expected output of the [timeline contract](../../../docs/timeline.mdx). shui and [kud/ink-ui](https://github.com/kud/ink-ui) both test against these files. Change one here first, then in both kits.
+
+Each file is the **final screen**: what is left once the command has exited, without colour, with trailing spaces trimmed and one newline at the end. The live line and its spinner are never in a fixture.
+
+Unless the table says otherwise: title `Release 1.4.0`, announced steps `Check`, `Build`, `Publish`, the question `Publish 1.4.0?` between `Build` and `Publish`, Enter means no, 80 columns, a terminal, Unicode glyphs.
+
+| File                       | What happens                                                                                                                   | Ending                                               | Exit |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ---- |
+| `normal.txt`               | `Check` is done with `212 tests`, `Build` with `4s`, the answer is `y`, `Publish` is done                                      | done, `1.4.0 is published.`                          | 0    |
+| `ascii.txt`                | the same, without UTF-8                                                                                                        | the same                                             | 0    |
+| `declined.txt`             | the same, but the answer is `n`, or Enter                                                                                      | skipped, `Nothing was published.`                    | 0    |
+| `failed.txt`               | 40 columns. `Build` fails with `exit 1`, then on a new line `src/index.ts: missing export`                                     | stopped, `Nothing was published.`                    | 1    |
+| `interrupted-step.txt`     | Ctrl-C while `Build` runs                                                                                                      | stopped, `Nothing was published.`                    | 130  |
+| `interrupted-question.txt` | Ctrl-C at the question                                                                                                         | stopped, `Nothing was published.`                    | 130  |
+| `piped.txt`                | output is not a terminal, so nothing is asked                                                                                  | skipped, `Nothing was published. Re-run with --yes.` | 0    |
+| `notes.txt`                | 40 columns. Title `Commit`, one announced step `Commit`. The note below, then raw output, then `Commit` is done with `1a2b3c4` | done, `1 commit created.`                            | 0    |
+
+The note in `notes.txt` has four lines, the second one empty:
+
+```text
+feat(parser): accept a trailing comma in every list
+
+- keep the old error for a double comma, because scripts match on it
+- see https://example.com/issues/a-very-long-address/that-cannot-fit/412
+```
+
+Its raw output is one line, longer than the window, printed untouched:
+
+```text
+hook: lint passed, 12 files checked, nothing to fix
+```
+
+The terminal itself folds that line, so the fixture holds it unfolded. Compare it as one line, or compare the bytes rather than the screen.
