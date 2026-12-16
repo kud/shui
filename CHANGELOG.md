@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.8.0] — 2026-12-16
+
+### ✨ Features
+
+- `shui timeline` draws one rail from title to ending, for a command that runs top to bottom: `start`, `step`, `note`, `raw`, `confirm` and `end`. It always says what did not run, and a pipe gets the same words without colour, spinner or wrapping. See `docs/async.mdx` for how to call it and `docs/timeline.mdx` for what each line means. ([bf0c22b](https://github.com/kud/shui/commit/bf0c22b9736683ffe66561c50163289cd8618c12))
+- `shui timeline step` runs a command and returns its exit code. Its output is shown when it fails, and kept in `$SHUI_TIMELINE_OUTPUT` either way. `--detail` puts the last line beside the label, and `--terminal` hands over the keyboard and the screen, for a passphrase for example.
+- `shui timeline confirm` takes Enter as no unless `--default=y` is given, ignores keys typed before the question, and exits 2 when there is nobody to ask.
+- Ctrl-C during a timeline stops the step and the processes under it, calls the `--on-interrupt` function, draws the ending and exits 130. A second Ctrl-C quits at once.
+
+Under `SHUI_QUIET=1` a timeline draws nothing, but its steps still run and keep their exit codes.
+
+---
+
 ## [1.7.0] — 2026-11-24
 
 ### ✨ Features
