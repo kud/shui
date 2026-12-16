@@ -40,7 +40,7 @@ Without UTF-8 the rail is `+`, `|` and `+` instead of `┌`, `│` and `└`, an
 - **A finished step leaves one entry**: its label, then `·` and a short detail if it has one. A step too small to matter can leave none.
 - **A failed step gives its reason** in the same place. Every announced step that never started follows as `not run`.
 - **A note** is text on the rail with no state, such as a file list or a proposed message.
-- **The ending** says what changed, or that nothing did. The caller writes that sentence, and it is drawn once.
+- **The ending** says what changed, or that nothing did. The caller writes that sentence, and it is drawn once. Announced steps that never ran are listed before it, whatever the ending.
 
 ## 📏 Wrapping
 
@@ -72,7 +72,7 @@ Only the current step is live, and only in a terminal. It is replaced by its fin
 
 ## 🛑 Ctrl-C
 
-The current step is finished as `stopped`, with `interrupted` as its reason. The rest follow as `not run`, the ending closes the rail, the cursor is restored, and the command exits 130. The caller hears about it first, so it can stop its own work. A second Ctrl-C quits at once.
+The current step is finished as `stopped`, with `interrupted` as its reason. The rest follow as `not run`, the ending closes the rail, the cursor is restored, and the command exits 130. The caller hears about it first, so it can stop its own work and write the ending. Without a sentence from the caller it reads `Interrupted.` A second Ctrl-C quits at once.
 
 ## 🚰 Piped output
 
