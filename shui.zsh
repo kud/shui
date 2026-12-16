@@ -174,6 +174,14 @@ STEP
   shui set-total-steps <n>
   shui next-step <msg>
 
+TIMELINE
+  shui timeline start <title> [--steps="A|B|C"] [--on-interrupt=<function>]
+  shui timeline step <label> [--detail | --terminal] -- <command> [args…]
+  shui timeline note <text>
+  shui timeline raw <output of another program>
+  shui timeline confirm [--default=y|n] <question>
+  shui timeline end done|stopped|skipped <what changed>
+
 LOADER
   shui loader [--style=dots|pulse|spinner] [--duration=N] <msg>
 
@@ -221,7 +229,7 @@ ICONS
   SHUI_ICONS=nerd|emoji|none
 
 QUIET
-  SHUI_QUIET=1               suppress all output
+  SHUI_QUIET=1               suppress all output (timeline steps still run)
 
 COLOUR
   NO_COLOR=1                 no escapes at all; also the default when stdout is not a terminal
@@ -294,6 +302,22 @@ _shui_help_cmd() {
     spinner)
       echo "Usage: shui spinner [--success=<msg>] [--fail=<msg>] <message> -- <command>"
       echo "Runs <command> with a spinner. Exits with the command's exit code." ;;
+    timeline)
+      echo "Usage: shui timeline start <title> [--steps=\"A|B|C\"] [--on-interrupt=<function>]"
+      echo "       shui timeline step <label> [--detail | --terminal] -- <command> [args…]"
+      echo "       shui timeline note <text>"
+      echo "       shui timeline raw <output of another program>"
+      echo "       shui timeline confirm [--default=y|n] <question>"
+      echo "       shui timeline end done|stopped|skipped <what changed>"
+      echo "One rail from title to ending, for a command that runs top to bottom."
+      echo ""
+      echo "step runs <command> in a subshell, keeps its output in \$SHUI_TIMELINE_OUTPUT and"
+      echo "returns its exit code. On failure that output is shown as the reason."
+      echo "  --detail    show the last line of the output beside the label"
+      echo "  --terminal  leave the keyboard and the screen to the command; captures nothing"
+      echo "confirm exits 0 for yes, 1 for no, 2 when there is no terminal to ask. Default is n."
+      echo "Ctrl-C stops the step, calls the --on-interrupt function, closes the rail and exits 130."
+      echo "Steps announced with --steps that never ran are listed as not run by end." ;;
     confirm)
       echo "Usage: shui confirm [--default=y|n] <prompt>"
       echo "Exits 0 for yes, 1 for no, 2 when there is no terminal to ask. Default is n." ;;
@@ -354,7 +378,7 @@ _shui_help_cmd() {
 
 shui() {
   [[ $# -eq 0 ]] && { _shui_help; return 0; }
-  [[ -n "${SHUI_QUIET:-}" ]] && return 0
+  [[ -n "${SHUI_QUIET:-}" && "$1" != timeline ]] && return 0
 
   local _shui_cmd="$1"; shift
 
@@ -389,7 +413,8 @@ shui() {
     task-start|task-done|final-success|final-fail) _shui_task "$_shui_cmd" "$@" ;;
     title|title-action|title-install|title-update) _shui_title "$_shui_cmd" "$@" ;;
     set-total-steps|next-step)                     _shui_step  "$_shui_cmd" "$@" ;;
-    loader)                                          _shui_loader    "$@" ;;
+    timeline)     _shui_timeline    "$@" ;;
+    loader)                                         _shui_loader    "$@" ;;
     typewriter|fade-in)                              _shui_animation "$_shui_cmd" "$@" ;;
     hide-cursor|show-cursor|save-cursor|restore-cursor|move-cursor|clear-line|cleanup) _shui_cursor "$_shui_cmd" "$@" ;;
     hyperlink)   _shui_hyperlink  "$@" ;;

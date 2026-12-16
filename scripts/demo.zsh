@@ -88,6 +88,17 @@ shui progress 100 100; echo
 shui spacer
 shui progress 65 100 --width=20 --label="Downloading "; echo
 
+# ── Timeline ──────────────────────────────────────────────────────────────────
+
+shui subtitle "Timeline"
+
+_demo_tests() { sleep 0.6; print "212 tests" }
+_demo_build() { sleep 0.4; print "src/index.ts: missing export"; return 1 }
+shui timeline start "Release 1.4.0" --steps="Check|Build|Publish"
+shui timeline step "Check" --detail -- _demo_tests
+shui timeline step "Build" -- _demo_build
+shui timeline end stopped "Nothing was published."
+
 # ── Interactive ───────────────────────────────────────────────────────────────
 
 shui subtitle "Interactive"

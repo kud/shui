@@ -64,6 +64,7 @@ _shui() {
     'title-update:update title'
     'set-total-steps:set the step total'
     'next-step:advance to the next step'
+    'timeline:one rail from title to ending'
     # loader / animation
     'loader:indeterminate looping loader'
     'typewriter:typewriter text effect'
@@ -118,6 +119,16 @@ _shui() {
             'validate:check required tokens'
           )
           _describe -t subcommands 'theme subcommand' subs ;;
+        timeline)
+          local -a subs=(
+            'start:draw the title and announce the steps'
+            'step:run a command as one step'
+            'note:text on the rail'
+            'raw:output of another program, untouched'
+            'confirm:yes/no question on the rail'
+            'end:close the rail with what changed'
+          )
+          _describe -t subcommands 'timeline subcommand' subs ;;
         input)
           _arguments \
             '--default=[default value]:value:' \

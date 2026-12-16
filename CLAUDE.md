@@ -34,6 +34,7 @@ src/
     table.zsh             # pipe-separated column table
     progress.zsh          # inline progress bar
     spinner.zsh           # command spinner — wraps a command, exits with its exit code
+    timeline.zsh          # one rail from title to ending: start, step, note, raw, confirm, end. Contract in docs/timeline.mdx, fixtures shared with @kud/ink-ui in tests/fixtures/timeline
     loader.zsh            # indeterminate loader — looping indicator (--style=dots|pulse|spinner)
     animation.zsh         # one-shot text effects — typewriter, fade-in
     screen.zsh            # section header + command runner with elapsed time; also timer-start/timer-end for per-step timing
