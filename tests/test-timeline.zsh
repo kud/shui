@@ -92,6 +92,11 @@ _screen() {
         done
         s="${s#$'\e[J'}"; continue ;;
     esac
+    if [[ "$s" == $'\e[K'* ]]; then
+      for (( i = col; i <= cols; i++ )); do unset "cell[$row,$i]"; done
+      s="${s#$'\e[K'}"
+      continue
+    fi
     ch="${s[1]}" s="${s[2,-1]}"
     case "$ch" in
       $'\r') col=1 ;;
@@ -412,6 +417,8 @@ assert_not_contains "NO_COLOR: none" $'\e[38;5;' "$_RAW"
 assert_eq "NO_COLOR: the same screen" "$(_fixture normal)" "$_SCREEN"
 
 _tty 80 "BUILD=fail zsh $_COMMAND release"
+assert_contains "stopped is bold and red" "$SHUI_BOLD${SHUI_COLOR_ERROR}✗  stopped    " "$_RAW"
+assert_contains "a step that never ran is dimmed, label included" "${SHUI_COLOR_MUTED}Publish$SHUI_RESET" "$_RAW"
 assert_contains "the ending is in bold" $'\e[1mNothing was published.\e[0m' "$_RAW"
 print -r -- "source $SHUI_DIR/shui.zsh; shui timeline start T
 shui timeline end skipped 'Nothing was published, and nothing changed.'" >| $_TMP/ending.zsh

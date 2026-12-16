@@ -627,7 +627,7 @@ _shui_timeline_take_back() {
   [[ -n "$_SHUI_TIMELINE_STTY" ]] && stty "$_SHUI_TIMELINE_STTY" </dev/tty 2>/dev/null
   _SHUI_TIMELINE_STTY=""
   _shui_timeline_cols
-  (( _SHUI_TIMELINE_COLS )) && printf '%*s\r' $_SHUI_TIMELINE_COLS ''
+  (( _SHUI_TIMELINE_COLS )) && printf '%*s\r\e[K' $_SHUI_TIMELINE_COLS ''
   return 0
 }
 
@@ -635,7 +635,7 @@ _shui_timeline_take_back() {
 _shui_timeline_state() {
   case "$1" in
     done)       word=done        color="${glyph[success]}" ;;
-    stopped)    word=stopped     color="${glyph[error]}" ;;
+    stopped)    word=stopped     color="${glyph[bold]}${glyph[error]}" ;;
     skipped)    word="not run"   color="${glyph[muted]}" ;;
     asking)     word="your turn" color="${glyph[primary]}" ;;
     answered)   word=answered    color="${glyph[primary]}" ;;
@@ -655,6 +655,7 @@ _shui_timeline_entry() {
   local -a lines=()
   shift 2
   _shui_timeline_state "$state"
+  [[ "$state" == skipped ]] && text="${glyph[muted]}$text${glyph[reset]}"
 
   _shui_timeline_clean "$text"
   _shui_timeline_wrap $width "$REPLY"
