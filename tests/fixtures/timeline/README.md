@@ -12,12 +12,15 @@ Unless the table says otherwise: title `Release 1.4.0`, announced steps `Check`,
 | `ascii.txt`                | the same, without UTF-8                                                                                                        | the same                                             | 0    |
 | `declined.txt`             | the same, but the answer is `n`, or Enter                                                                                      | skipped, `Nothing was published.`                    | 0    |
 | `failed.txt`               | 40 columns. `Build` fails with `exit 1`, then on a new line `src/index.ts: missing export`                                     | stopped, `Nothing was published.`                    | 1    |
+| `failed-early.txt`         | `Check` fails with `3 tests failed`                                                                                            | stopped, `Nothing was published.`                    | 1    |
 | `interrupted-step.txt`     | Ctrl-C while `Build` runs                                                                                                      | stopped, `Nothing was published.`                    | 130  |
 | `interrupted-question.txt` | Ctrl-C at the question                                                                                                         | stopped, `Nothing was published.`                    | 130  |
+| `could-not-ask.txt`        | the question cannot be drawn                                                                                                   | skipped, `Nothing was published.`                    | 0    |
 | `piped.txt`                | output is not a terminal, so nothing is asked                                                                                  | skipped, `Nothing was published. Re-run with --yes.` | 0    |
 | `notes.txt`                | 40 columns. Title `Commit`, one announced step `Commit`. The note below, then raw output, then `Commit` is done with `1a2b3c4` | done, `1 commit created.`                            | 0    |
+| `notes-aligned.txt`        | the same in 54 columns, the narrowest width where a note lines up with the steps                                               | the same                                             | 0    |
 
-The note in `notes.txt` has four lines, the second one empty:
+The note in both has four lines, the second one empty:
 
 ```text
 feat(parser): accept a trailing comma in every list
