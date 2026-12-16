@@ -126,7 +126,7 @@ _shui() {
             'note:text on the rail'
             'raw:output of another program, untouched'
             'confirm:yes/no question on the rail'
-            'end:close the rail with what changed'
+            'end:finish with what changed'
           )
           _describe -t subcommands 'timeline subcommand' subs ;;
         input)

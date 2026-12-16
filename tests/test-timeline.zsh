@@ -231,7 +231,7 @@ _tty 80 "BUILD=slow zsh $_COMMAND release" "    Build" ""  "    Build" "$_ETX"
 assert_eq "the step recorded its processes" 2 "${#${(f)$(<$TREE)}}"
 assert_eq "the step's command and its child are gone" 0 "$(_alive)"
 _tty 80 "BUILD=slow HOOK=0 zsh $_COMMAND release" "    Build" "$_ETX"
-assert_contains "no hook: a plain ending" "└  ✗ stopped  Interrupted." "$_SCREEN"
+assert_contains "no hook: a plain ending" "✗  stopped    Interrupted." "$_SCREEN"
 _tty 80 "BUILD=slow OLD_TRAP=theirs zsh $_COMMAND release" "    Build" "$_ETX"
 assert_contains "the caller's earlier trap still runs, after the rail" \
   $'Nothing was published.\ntheirs' "$_SCREEN"
@@ -249,7 +249,7 @@ _tty 80 "CLEANUP=3 BUILD=slow zsh $_COMMAND release" "    Build" "$_ETX" "cleani
 assert_eq "nor for the caller's own function" 1 "$(( _TOOK < 0.6 ))"
 assert_eq "it exits 130 too" 130 "$_CODE"
 _tty 80 "CLEANUP=0.3 BUILD=slow zsh $_COMMAND release" "    Build" "$_ETX"
-assert_contains "left alone, that function finishes" "└  ✗ stopped  Nothing was published." "$_SCREEN"
+assert_contains "left alone, that function finishes" "✗  stopped    Nothing was published." "$_SCREEN"
 
 # At a prompt ctrl-c must stop the function that drew the timeline, not the shell.
 _tty 80 "zsh -fi" "% " "PS1=ready:; source $SHUI_DIR/shui.zsh"$'\r' "ready:" \
@@ -283,14 +283,14 @@ _t_section "a step that needs the terminal"
 
 _tty 80 "zsh $_COMMAND signing" "Passphrase:" $'open\r'
 assert_eq "it has the screen, then leaves one line" \
-  $'┌  Release 1.4.0\n│\nPassphrase:\n│\n✓  done       Sign\n│\n└  ✓ done     Signed.' "$_SCREEN"
+  $'┌  Release 1.4.0\n│\nPassphrase:\n│\n✓  done       Sign\n│\n✓  done       Signed.' "$_SCREEN"
 assert_not_contains "nothing live is drawn" running "$_RAW"
 _tty 80 "zsh $_COMMAND signing" "Passphrase:" $'shut\r'
 assert_contains "its failure shows" "✗  stopped    Sign · exit 1" "$_SCREEN"
 assert_eq "its exit code is kept" 1 "$_CODE"
 _tty 80 "zsh $_COMMAND signing" "Passphrase:" "$_ETX"
 assert_contains "ctrl-c there closes the rail, on a line of its own" \
-  $'Passphrase:\n│\n✗  stopped    Sign · interrupted\n│\n└  ✗' "$_SCREEN"
+  $'Passphrase:\n│\n✗  stopped    Sign · interrupted\n│\n✗' "$_SCREEN"
 assert_eq "and exits 130" 130 "$_CODE"
 _tty 80 "sh -c 'stty echo; trap : INT; zsh $_COMMAND signing; stty -a'" "Passphrase:" "$_ETX"
 assert_contains "the terminal echoes again" " echo " "${_SCREEN##*Interrupted.}"
@@ -335,7 +335,7 @@ assert_eq "one empty rail line between entries, never two" \
 shui timeline step A -- true >/dev/null
 _out=$(shui timeline end done Ok)
 assert_eq "announced steps that never ran are listed, once each" \
-  $'│\n-  not run    B\n-  not run    A\n│\n└  ✓ done     Ok' "$_out"
+  $'│\n-  not run    B\n-  not run    A\n│\n✓  done       Ok' "$_out"
 shui timeline end done Ok >/dev/null
 
 # ---------------------------------------------------------------------------
@@ -410,6 +410,15 @@ assert_contains "in a terminal the state is coloured" $'\e[38;5;' "$_RAW"
 _tty 40 "NO_COLOR=1 zsh $_COMMAND release" "$_ASK" y
 assert_not_contains "NO_COLOR: none" $'\e[38;5;' "$_RAW"
 assert_eq "NO_COLOR: the same screen" "$(_fixture normal)" "$_SCREEN"
+
+_tty 80 "BUILD=fail zsh $_COMMAND release"
+assert_contains "the ending is in bold" $'\e[1mNothing was published.\e[0m' "$_RAW"
+print -r -- "source $SHUI_DIR/shui.zsh; shui timeline start T
+shui timeline end skipped 'Nothing was published, and nothing changed.'" >| $_TMP/ending.zsh
+_tty 40 "zsh $_TMP/ending.zsh"
+assert_contains "a long ending has no rail under it" \
+  $'-  not run    Nothing was published, and\n              nothing changed.' "$_SCREEN"
+assert_contains "and stays bold on its second line" $'\e[1mnothing changed.\e[0m' "$_RAW"
 
 # ---------------------------------------------------------------------------
 _t_section "safety"

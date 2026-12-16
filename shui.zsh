@@ -316,7 +316,7 @@ _shui_help_cmd() {
       echo "  --detail    show the last line of the output beside the label"
       echo "  --terminal  leave the keyboard and the screen to the command; captures nothing"
       echo "confirm exits 0 for yes, 1 for no, 2 when there is no terminal to ask. Default is n."
-      echo "Ctrl-C stops the step, calls the --on-interrupt function, closes the rail and exits 130."
+      echo "Ctrl-C stops the step, calls the --on-interrupt function, draws the ending and exits 130."
       echo "Steps announced with --steps that never ran are listed as not run by end." ;;
     confirm)
       echo "Usage: shui confirm [--default=y|n] <prompt>"

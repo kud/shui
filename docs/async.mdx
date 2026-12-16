@@ -71,7 +71,7 @@ shui timeline end done "1.4.0 is published."
 | `note`    | Draws text beside the rail, one line or several.                                                                                          |
 | `raw`     | Prints the output of another program untouched, without the rail.                                                                         |
 | `confirm` | Exits 0 for yes, 1 for no, 2 when there is no terminal to ask. `--default=y` makes Enter a yes.                                           |
-| `end`     | `done`, `stopped` or `skipped`, then the sentence that says what changed. Always call it: a command that exits without it leaves the rail open. |
+| `end`     | `done`, `stopped` or `skipped`, then the sentence that says what changed. Always call it: a command that exits without it leaves the rail hanging. |
 
 - **Output.** A step captures what its command prints, and shows all of it under the exit code if the command fails. With `--detail`, a failure of a single line is shown in place of the exit code. Either way the output is in `$SHUI_TIMELINE_OUTPUT` until the next step: `shui timeline raw "$SHUI_TIMELINE_OUTPUT"` prints it.
 - **Functions.** A step can run a function of yours, in a subshell: the variables it sets do not come back.

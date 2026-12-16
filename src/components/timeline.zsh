@@ -581,12 +581,12 @@ _shui_timeline_restore_trap() {
 _shui_timeline_glyphs() {
   emulate -L zsh
   glyph=(
-    ascii 0  top ┌  rail │  bottom └  dot ·
+    ascii 0  top ┌  rail │  dot ·
     done ✓  stopped ✗  skipped -  asking ◆  answered ◇  unanswered -
   )
   if [[ "${_SHUI_ICONS:-}" == ascii ]] || ! eval ": \$'\\U2713'" 2>/dev/null; then
     glyph=(
-      ascii 1  top /  rail '|'  bottom '\'  dot -
+      ascii 1  top /  rail '|'  dot -
       done +  stopped x  skipped -  asking '*'  answered o  unanswered -
     )
   fi
@@ -673,14 +673,15 @@ _shui_timeline_entry() {
   _SHUI_TIMELINE_LAST="$state"
 }
 
-# The corner closes the rail, so the glyph sits beside its word instead.
+# The last glyph on the rail: a step in bold, with no rail under it. Bold because it
+# is the line to read, so even `not run` keeps its text undimmed.
 _shui_timeline_ending() {
   emulate -L zsh
   local word color REPLY line
   _shui_timeline_state "$1"
-  _shui_timeline_clean "$2"
+  _shui_timeline_clean "${glyph[bold]}$2${glyph[reset]}"
   _shui_timeline_wrap $(( _SHUI_TIMELINE_COLS - 14 )) "$REPLY"
-  print -r -- "${glyph[muted]}${glyph[bottom]}${glyph[reset]}  ${color}${glyph[$1]} ${(r:9:)word}${glyph[reset]}${reply[1]}"
+  print -r -- "${color}${glyph[$1]}  ${(r:11:)word}${glyph[reset]}${reply[1]}"
   for line in "${(@)reply[2,-1]}"; do print -r -- "${(l:14:)}$line"; done
 }
 
