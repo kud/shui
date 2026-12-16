@@ -3,7 +3,7 @@ title: 🪜 Timeline
 description: The contract for commands that run from top to bottom and leave their log in the scrollback.
 ---
 
-A timeline is one rail from `┌` to `└`, with steps on it, a question, and an ending that states the outcome. It suits a command that runs from top to bottom and exits. A screen you stay in is not a timeline.
+A timeline is one rail with steps on it, a question, and an ending that states the outcome. It suits a command that runs from top to bottom and exits. A screen you stay in is not a timeline.
 
 This page is the contract. shui follows it in Zsh and [kud/ink-ui](https://github.com/kud/ink-ui) in Node, and both test against the same [fixtures](https://github.com/kud/shui/tree/main/tests/fixtures/timeline). When the two disagree, the fixtures decide.
 
@@ -19,7 +19,7 @@ This page is the contract. shui follows it in Zsh and [kud/ink-ui](https://githu
 │
 ✓  done       Publish
 │
-└  ✓ done     1.4.0 is published.
+✓  done       1.4.0 is published.
 ```
 
 ## 🚦 States
@@ -40,7 +40,7 @@ The glyph stands **on the rail**, in the rail's own column, and the line runs on
 
 Every glyph, spinner frames included, is one cell wide, or the rail would jog. Nerd Font icons are often drawn wider, so a timeline never uses them.
 
-Without UTF-8 the rail is `/`, `|` and `\` instead of `┌`, `│` and `└`, and `·` becomes `-`.
+Without UTF-8 the rail is `/` and `|` instead of `┌` and `│`, and `·` becomes `-`.
 
 ## 🧱 Lines
 
@@ -48,7 +48,7 @@ Without UTF-8 the rail is `/`, `|` and `\` instead of `┌`, `│` and `└`, an
 - **A finished step leaves one entry**: its label, then `·` and a short detail if it has one. A step too small to matter can leave none.
 - **A failed step gives its reason** in the same place. Every announced step that never started follows as `not run`.
 - **A note** is text with no state, such as a file list or a proposed message. It stays right of the rail, in the same column as the text of the steps. Below 54 columns that leaves it less than 40, so it starts two spaces after the rail instead. Empty lines at its start and end are dropped.
-- **The ending** closes the rail with `└`, so its glyph sits beside its word: `└  ✓ done`, padded so its text keeps the same column. It says what changed, or that nothing did. The caller writes that sentence, and it is drawn once. Announced steps that never ran are listed before it, whatever the ending.
+- **The ending** is the last glyph on the rail, drawn like a step, with its text in bold and never dimmed, `not run` included. The rail starts at `┌` and stops there. It says what changed, or that nothing did. The caller writes that sentence, and it is drawn once. Announced steps that never ran are listed before it, whatever the ending.
 
 ## 📏 Wrapping
 
@@ -81,7 +81,7 @@ Only the current step is live, and only in a terminal. Its spinner turns on the 
 
 ## 🛑 Ctrl-C
 
-The current step is finished as `stopped`, with `interrupted` as its reason. The rest follow as `not run`, the ending closes the rail, the cursor is restored, and the command exits 130. The caller hears about it first, so it can stop its own work and write the ending. Without a sentence from the caller it reads `Interrupted.` A second Ctrl-C quits at once.
+The current step is finished as `stopped`, with `interrupted` as its reason. The rest follow as `not run`, the ending follows, the cursor is restored, and the command exits 130. The caller hears about it first, so it can stop its own work and write the ending. Without a sentence from the caller it reads `Interrupted.` A second Ctrl-C quits at once.
 
 ## 🚰 Piped output
 
