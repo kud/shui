@@ -414,7 +414,7 @@ shui() {
     title|title-action|title-install|title-update) _shui_title "$_shui_cmd" "$@" ;;
     set-total-steps|next-step)                     _shui_step  "$_shui_cmd" "$@" ;;
     timeline)     _shui_timeline    "$@" ;;
-    loader)                                         _shui_loader    "$@" ;;
+    loader)                                          _shui_loader    "$@" ;;
     typewriter|fade-in)                              _shui_animation "$_shui_cmd" "$@" ;;
     hide-cursor|show-cursor|save-cursor|restore-cursor|move-cursor|clear-line|cleanup) _shui_cursor "$_shui_cmd" "$@" ;;
     hyperlink)   _shui_hyperlink  "$@" ;;
