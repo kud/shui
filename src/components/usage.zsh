@@ -150,12 +150,19 @@ _shui_usage() {
   setopt extended_glob
 
   local name="" summary="" see="" arg REPLY
-  local -i help_row=1 width=0 has_name=0 gi
+  local -i help_row=1 width=0 has_name=0 gi literal=0
   local -a directs=() interactives=() commands=() options=() examples=()
   local -a group_titles=() group_of=() group_rows=()
 
   for arg in "$@"; do
+    # Every value rides inside its flag, so `--` has nothing to protect: it is
+    # accepted, and anything after it is a stray argument, never a flag.
+    if (( literal )); then
+      echo "shui: usage: takes no arguments after --, got '${arg}'" >&2
+      return 1
+    fi
     case "$arg" in
+      --)              literal=1 ;;
       --name=*)        name="${arg#--name=}"; has_name=1 ;;
       --summary=*)     summary="${arg#--summary=}" ;;
       --direct=*)      directs+=("${arg#--direct=}") ;;

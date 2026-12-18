@@ -9,6 +9,7 @@ _shui_table() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --sep=*) sep="${1#--sep=}"; shift ;;
+      --)      shift; data_rows+=("$@"); break ;;
       *)       data_rows+=("$1"); shift ;;
     esac
   done

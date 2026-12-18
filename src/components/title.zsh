@@ -2,6 +2,8 @@
 
 _shui_title() {
   local type="$1"; shift
+  local -a reply
+  _shui_positional "$@"; set -- "${reply[@]}"
 
   case "$type" in
     title)

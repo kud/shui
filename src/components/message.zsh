@@ -1,7 +1,11 @@
 #!/usr/bin/env zsh
 
 _shui_message() {
-  local type="$1" msg="$2"
+  local type="$1" msg
+  local -a reply
+  shift
+  _shui_positional "$@"
+  msg="${reply[1]}"
   local icon color
 
   case "$type" in
@@ -13,9 +17,9 @@ _shui_message() {
 
   _shui_icon_cell "$color" "$icon"
   if [[ "$type" == (error|warning) ]]; then
-    echo -e "${REPLY}${msg}" >&2
+    echo -e - "${REPLY}${msg}" >&2
   else
-    echo -e "${REPLY}${msg}"
+    echo -e - "${REPLY}${msg}"
   fi
 }
 
@@ -29,7 +33,11 @@ _shui_message_dispatch() {
 }
 
 _shui_message_simple() {
-  local type="$1" msg="$2" lines_before="${3:-0}"
+  local type="$1" msg lines_before
+  local -a reply
+  shift
+  _shui_positional "$@"
+  msg="${reply[1]}" lines_before="${reply[2]:-0}"
   local icon color
 
   case "$type" in
@@ -53,9 +61,9 @@ _shui_message_emit() {
   local type="$1" color="$2" icon="$3" msg="$4" lines_before="$5" i
   for ((i=0; i<lines_before; i++)); do echo; done
   if [[ "$type" == "muted" ]]; then
-    echo -e "${color}${msg}${SHUI_RESET}"
+    echo -e - "${color}${msg}${SHUI_RESET}"
   else
     _shui_icon_cell "$color" "$icon"
-    echo -e "${REPLY}${msg}"
+    echo -e - "${REPLY}${msg}"
   fi
 }

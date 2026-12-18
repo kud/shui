@@ -9,6 +9,7 @@ _shui_loader() {
     case "$1" in
       --style=*)    style="${1#--style=}";       shift ;;
       --duration=*) duration="${1#--duration=}"; shift ;;
+      --)           shift; (( $# )) && msg="${argv[-1]}"; break ;;
       *)            msg="$1";                    shift ;;
     esac
   done

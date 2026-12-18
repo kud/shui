@@ -25,6 +25,7 @@ _shui_row() {
     case "$1" in
       --tag-width=*)  tag_width="${1#--tag-width=}";  shift ;;
       --name-width=*) name_width="${1#--name-width=}"; shift ;;
+      --) shift; args+=("$@"); break ;;
       *) args+=("$1"); shift ;;
     esac
   done

@@ -27,7 +27,7 @@ _shui_screen() {
   [[ "$1" == "--" ]] && shift
 
   local _start=$SECONDS
-  _shui_layout section "$title"
+  _shui_layout section -- "$title"
   "$@"
   local _exit=$?
 

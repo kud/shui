@@ -2,7 +2,9 @@
 
 _shui_debug() {
   [[ "${SHUI_DEBUG:-}" != "true" ]] && return 0
-  local msg="$1"
+  local -a reply
+  _shui_positional "$@"
+  local msg="${reply[1]}"
   echo -e "${SHUI_COLOR_MUTED}[debug]${SHUI_RESET} ${msg}" >&2
 }
 

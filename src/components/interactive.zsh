@@ -20,6 +20,7 @@ _shui_confirm() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --default=*) default="${1#--default=}"; shift ;;
+      --)          shift; (( $# )) && prompt="${argv[-1]}"; break ;;
       *)           prompt="$1";              shift ;;
     esac
   done
@@ -49,6 +50,7 @@ _shui_confirm() {
 
 _shui_select() {
   _shui_require_tty || return 2
+  [[ "$1" == -- ]] && shift
   local prompt="$1"; shift
   local -a options=("$@")
   local opt
@@ -379,6 +381,7 @@ _shui_list_run() {
 
 _shui_radio() {
   emulate -L zsh
+  [[ "$1" == -- ]] && shift
   local prompt="$1"; shift
   local -a options=("$@")
   local -i n=${#options[@]} cursor=1 exit_code
@@ -576,6 +579,7 @@ _shui_input() {
     case "$1" in
       --default=*)  default="${1#--default=}";   shift ;;
       --validate=*) validate="${1#--validate=}"; shift ;;
+      --)           shift; (( $# )) && prompt="${argv[-1]}"; break ;;
       *)            prompt="$1";                  shift ;;
     esac
   done
@@ -623,6 +627,7 @@ _shui_password() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --mask) mask=1;      shift ;;
+      --)     shift; (( $# )) && prompt="${argv[-1]}"; break ;;
       *)      prompt="$1"; shift ;;
     esac
   done
