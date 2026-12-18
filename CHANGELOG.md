@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.11.0] — 2026-12-18
+
+### ✨ Features
+
+- `shui screen enter|frame|clear|tick|receipt|leave|active` runs your script on the alternate screen: a top bar, a scrolling body and a footer bar pinned to the last row. Existing shui output prints into the body unchanged. ([e3f09a2](https://github.com/kud/shui/commit/e3f09a2e4ca9376c8766de30ebc4ec9c367a49a5))
+- One restore path serves `leave`, `exit`, the end of the script, Ctrl-C and TERM: the terminal is put back, then lines queued with `shui screen receipt` print in the main screen. Your own INT/TERM trap is restored and still runs, and an open timeline closes its rail first.
+- The frame redraws when the window is resized, and prompts and lists size themselves to the body, even inside `$(…)`.
+- Without a terminal, with `TERM=dumb` or with `SHUI_NO_SCREEN=1`, every `screen` call does nothing: output stays inline and `receipt` prints at once.
+- `shui screen <title> -- <command>` works as before.
+- `shui badge prod [text]` prints a bold, uppercase black-on-orange badge, or `[PROD]` without colour.
+
+---
+
 ## [1.10.0] — 2026-12-18
 
 ### ✨ Features
