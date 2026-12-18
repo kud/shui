@@ -14,13 +14,21 @@ _shui_banner() {
 
   local bar="${color}▌${SHUI_RESET}"
   printf '\n%s\n' "$bar"
-  local first=true
+  # An empty glyph (SHUI_ICONS=none) takes its cell and its gutter with it, and
+  # the lines below follow the title in rather than staying indented under a
+  # cell that is not there.
+  local first=true indent="     "
+  [[ -z "$icon" ]] && indent="  "
   for line in "${content_lines[@]}"; do
     if $first; then
-      printf '%s  %s%s%s  %s\n' "$bar" "${color}${SHUI_BOLD}" "$icon" "${SHUI_RESET}" "$line"
+      if [[ -n "$icon" ]]; then
+        printf '%s  %s%s%s  %s\n' "$bar" "${color}${SHUI_BOLD}" "$icon" "${SHUI_RESET}" "$line"
+      else
+        printf '%s  %s\n' "$bar" "$line"
+      fi
       first=false
     else
-      printf '%s     %s\n' "$bar" "$line"
+      printf '%s%s%s\n' "$bar" "$indent" "$line"
     fi
   done
   printf '%s\n\n' "$bar"
