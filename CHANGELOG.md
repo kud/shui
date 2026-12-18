@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.13.0] — 2026-12-18
+
+### ✨ Features
+
+- `shui screen receipt --clear -- <line>…` replaces the queued receipt instead of adding to it, so a flow can keep its receipt current as it goes and a Ctrl-C at any point leaves only the latest one. With no screen up, `--clear` alone prints nothing.
+
+### 🐛 Fixes
+
+- The full screen no longer redraws itself at 80 by 24 when a key wait cannot read the window size for a moment: the bars kept a stale tail on the right and the body's region shrank. A size it cannot read is now no resize.
+
+---
+
 ## [1.12.1] — 2026-12-18
 
 ### 🐛 Fixes

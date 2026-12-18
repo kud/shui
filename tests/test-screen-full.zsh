@@ -179,6 +179,15 @@ _max=0; for _c in $_climbs; do (( _c > _max )) && _max=$_c; done
 assert_eq "radio: the list was sized to the body (climbs of 3)" 3 "$_max"
 assert_not_contains "radio: no erase reaching the footer" $'\e[J' "$_RAW"
 
+_t_section "receipt --clear"
+
+_tty 12 60 "" current "<<ready>>" $'\x03'
+assert_eq "current: 130" 130 "$_CODE"
+_tail=$(_after_last "$_RMCUP" "$_RAW")
+assert_contains "current: the latest receipt, in order" "receipt: 2 of 3"$'\n'"receipt: next line" "$_tail"
+assert_not_contains "current: the earlier ones cleared" "receipt: kept" "$_tail"
+assert_not_contains "current: the earlier ones cleared, all of them" "1 of 3" "$_tail"
+
 # ---------------------------------------------------------------------------
 # 7. inline: SHUI_NO_SCREEN=1, and no terminal
 # ---------------------------------------------------------------------------
@@ -222,6 +231,15 @@ shui screen active
 assert_eq "active: 1 with no screen up" 1 $?
 _out=$(shui screen receipt -- "-n")
 assert_eq "receipt with no screen: printed now, -- honoured" "-n" "$_out"
+_out=$(shui screen receipt --clear)
+assert_eq "receipt --clear with no screen: nothing printed" "" "$_out"
+_out=$(shui screen receipt --clear -- "--clear")
+assert_eq "receipt --clear with no screen: the lines printed now, -- honoured" "--clear" "$_out"
+
+_t_section "tick, with no size to read"
+
+_out=$( stty() { return 1 }; _SHUI_SCREEN_ON=1 _SHUI_SCREEN_LEVEL=$ZSH_SUBSHELL _SHUI_SCREEN_FD=1 _SHUI_SCREEN_ROWS=40 _SHUI_SCREEN_COLS=120; _shui_screen_tick; print -r -- "rows $_SHUI_SCREEN_ROWS cols $_SHUI_SCREEN_COLS" )
+assert_eq "tick: a size it cannot read is no resize, nothing redrawn" "rows 40 cols 120" "$_out"
 
 _t_section "erase below"
 

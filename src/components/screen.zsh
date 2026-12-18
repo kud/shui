@@ -200,7 +200,7 @@ _shui_screen_tick() {
   emulate -L zsh
   _shui_screen_active || return 0
   local -a reply
-  _shui_screen_real_size
+  _shui_screen_real_size || return 0
   (( reply[1] == _SHUI_SCREEN_ROWS && reply[2] == _SHUI_SCREEN_COLS )) && return 0
   _SHUI_SCREEN_ROWS=$reply[1] _SHUI_SCREEN_COLS=$reply[2]
   _SHUI_SCREEN_RESIZED=1
@@ -237,8 +237,19 @@ _shui_screen_wait_key() {
 # A line to print in the main buffer once the screen is left, the way fzf and
 # lazygit leave their result. With no screen up it is printed now. A subshell
 # cannot queue one for the shell that entered the screen: 1, and nothing kept.
+#
+# --clear empties the queue first, so a script can keep its receipt current as
+# it goes (`receipt --clear -- "3 done"`), and a Ctrl-C at any point leaves the
+# latest one. With no screen up, --clear alone prints nothing.
 _shui_screen_receipt() {
   local -a reply
+  if [[ "${1:-}" == --clear ]]; then
+    shift
+    _shui_screen_owner && _SHUI_SCREEN_RECEIPT=()
+    [[ "${1:-}" == -- ]] && shift
+    (( $# )) || { _shui_screen_active && ! _shui_screen_owner && return 1; return 0; }
+    set -- -- "$@"
+  fi
   _shui_positional "$@"
   if _shui_screen_owner; then
     _SHUI_SCREEN_RECEIPT+=("${reply[@]}")
@@ -328,12 +339,15 @@ _shui_screen_restore_trap() {
 }
 
 # The window's own rows and columns, whatever _shui_tty_size reports to the
-# components (the body's, while the screen is up). Sets reply.
+# components (the body's, while the screen is up). Sets reply; 24 by 80 and 1
+# when the terminal cannot be asked, which a redraw must not take for a resize.
 _shui_screen_real_size() {
   local size
   { size=$(stty size </dev/tty) } 2>/dev/null
   reply=(${=size})
-  (( ${#reply} == 2 && reply[1] > 0 && reply[2] > 0 )) || reply=(24 80)
+  (( ${#reply} == 2 && reply[1] > 0 && reply[2] > 0 )) && return 0
+  reply=(24 80)
+  return 1
 }
 
 # The body's first and last rows, and whether there are bars at all: under six
