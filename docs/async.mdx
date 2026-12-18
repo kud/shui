@@ -221,8 +221,12 @@ literal `{`, and inside a span `}}` is a literal `}`. Anything else in braces is
 drawn as written; still, escape text you did not write with `${s//\{/{{}`.
 The cursor row's flexible cell is drawn bold, beside the pointer.
 
-`{prod:prod}` draws the prod badge inside a cell, as `shui badge prod` does: a
-bold black `PROD` on orange, one space each side, `[PROD]` without colour. A
+Environments are pills, the shape `shui pill` draws: rounded Nerd Font caps
+either end, the text as written on the pill's colour. `{prod:prod}` is bold
+black on orange; `{pill:staging}` is the quiet one, light text on grey, for
+every other environment. Shape and weight carry the difference as much as
+colour. Without colour or without a Nerd Font both read `[prod]`, `[staging]`,
+the same width, so the columns stay aligned. A
 cell that is exactly `—` is drawn blank: a dash per row is ink with no
 information.
 

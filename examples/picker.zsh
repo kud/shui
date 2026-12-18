@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 #
 # The grouped picker on invented data: groups, a pinned detail pane, a live
-# footer, a custom key and the prod badge, inside the full screen.
+# footer, a custom key and env pills, inside the full screen.
 #
 #   zsh examples/picker.zsh            full screen
 #   zsh examples/picker.zsh --inline   the same picker, inline
@@ -19,13 +19,13 @@ rows=(
   $'STRIPE_SECRET_KEY\tSTRIPE_SECRET_KEY\t{prod:prod}\tStripe'
   $'SENTRY_AUTH_TOKEN\tSENTRY_AUTH_TOKEN\t{prod:prod}\tSentry'
   $'OPENAI_API_KEY\tOPENAI_API_KEY\t—\tOpenAI'
-  $'ACME_DEPLOY_TOKEN\tACME_DEPLOY_TOKEN\tstaging\tAcme'
+  $'ACME_DEPLOY_TOKEN\tACME_DEPLOY_TOKEN\t{pill:staging}\tAcme'
   $'NPM_TOKEN\tNPM_TOKEN\t—\tnpm'
   $'CLOUDFLARE_API_TOKEN\tCLOUDFLARE_API_TOKEN\t—\tCloudflare'
-  $'TWILIO_AUTH_TOKEN\tTWILIO_AUTH_TOKEN\tqa\tTwilio'
+  $'TWILIO_AUTH_TOKEN\tTWILIO_AUTH_TOKEN\t{pill:qa}\tTwilio'
   $'ALGOLIA_ADMIN_KEY\tALGOLIA_ADMIN_KEY\t{prod:prod}\tAlgolia'
   $'MAILGUN_API_KEY\tMAILGUN_API_KEY\t—\tMailgun'
-  $'DATADOG_API_KEY\tDATADOG_API_KEY\tstaging\tDatadog'
+  $'DATADOG_API_KEY\tDATADOG_API_KEY\t{pill:staging}\tDatadog'
   $'SLACK_BOT_TOKEN\tSLACK_BOT_TOKEN\t—\tSlack'
   $'LINEAR_API_KEY\tLINEAR_API_KEY\t—\tLinear'
   $'POSTHOG_KEY\tPOSTHOG_KEY\t—\tPostHog'

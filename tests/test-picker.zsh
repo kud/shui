@@ -37,7 +37,7 @@ _tty() {
   local rows=$1 cols=$2 scenario=$3
   shift 3
   _RAW=""
-  zpty -b _t_pk "stty rows $rows cols $cols; zsh -f $_CMD $scenario; print -r -- \"<<end \$?>>\""
+  zpty -b _t_pk "stty rows $rows cols $cols; ${_TTY_ENV:-} zsh -f $_CMD $scenario; print -r -- \"<<end \$?>>\""
   while (( $# )); do
     _tty_wait "$1" || _RAW+="<<timeout waiting for $1>>"
     if [[ "$2" == @* ]]; then
@@ -94,6 +94,34 @@ assert_contains "a done group is one line of its ids" "Done 2  D1 · D2" "$_RAW"
 assert_not_contains "a collapsed group's rows are not drawn" "O1  " "${_FRAMES[1]}"
 assert_contains "the column header" "Token" "$_RAW"
 assert_contains "enter with nothing ticked: 0, nothing back" "<<rc=0>><<out=>>" "$_RAW"
+
+_t_section "env cells: pills, columns still aligned"
+
+# The column a provider starts at, on the line that names it.
+_col_of() {
+  setopt local_options extended_glob
+  local -a lines=("${(@f)_RAW}")
+  lines=("${(@M)lines:#*$1*}")
+  local line="${lines[1]//$'\e'\[[0-9;?]#[a-zA-Z]/}"
+  line="${line%%$1*}"
+  print -r -- ${(m)#line}
+}
+
+_tty 30 80 inline "$_HIDE" $'\n'
+assert_contains "no colour: the prod pill falls back to [prod]" "[prod]" "$_RAW"
+assert_contains "no colour: a quiet pill falls back to [qa]" "[qa]" "$_RAW"
+assert_eq "no colour: Stripe and Acme start in the same column" "$(_col_of Stripe)" "$(_col_of Acme)"
+
+_TTY_ENV="SHUI_ICONS=nerd SHUI_THEME=default FORCE_COLOR=1 TERM=xterm-256color"
+_tty 30 80 inline "$_HIDE" $'\n'
+_TTY_ENV=""
+_cl=$'\uE0B6' _cr=$'\uE0B4'
+assert_contains "prod: an orange pill, rounded caps, bold black prod" \
+  $'\e[38;5;208m'"${_cl}"$'\e[48;5;208m\e[1;30mprod\e[0m\e[38;5;208m'"${_cr}" "$_RAW"
+assert_contains "qa: a grey pill, the same shape, light text" \
+  $'\e[38;5;240m'"${_cl}"$'\e[48;5;240m\e[38;5;15mqa\e[0m\e[38;5;240m'"${_cr}" "$_RAW"
+assert_not_contains "no uppercase PROD block any more" "PROD" "$_RAW"
+assert_eq "pills: each cap is one cell, Stripe and Acme still line up" "$(_col_of Stripe)" "$(_col_of Acme)"
 
 _t_section "groups: the cursor skips headers"
 
