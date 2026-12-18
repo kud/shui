@@ -17,8 +17,11 @@
 #
 # Help is the one output read through a pipe as often as on a terminal
 # (`cmd --help | less`, `| grep`), so the text is the design and style only
-# reinforces it: bold and muted, no hue, no icon, no box, no rule. With colour
-# off the bytes are the layout, which is what tests/fixtures/usage pins.
+# reinforces it, by weight before hue: what you type is bold, what you replace
+# is muted italic, what you read is plain. Hue marks two things, the name
+# (primary) and the headings (accent), and both are bold as well. No icon, no
+# box, no rule. With colour off the bytes are the layout, which is what
+# tests/fixtures/usage pins.
 #
 # The middle dot separates a thing from the remark about it. It is the only
 # character here above 0x7F, and a non-UTF-8 locale gets a hyphen instead; the
@@ -89,18 +92,9 @@ _shui_usage_wrap() {
   [[ -n "$line" ]] && reply+=("$line")
 }
 
-# Candidate colour passes, behind SHUI_USAGE_STYLE until one is picked; unset
-# is the v1.9.0 look. Every pass adds style only: with colour off each variable
-# below is empty and the bytes are the fixtures', whatever the number.
-#
-#   1  one warm point: the name in primary; what you type in accent
-#   2  headings in accent; what you type in bold, no second hue
-#   3  name and headings in primary; what you type in accent
-#
-# Shared by the three: a placeholder (`<path>`, `[kind]`) and the brackets of
-# an optional part are muted (the placeholder italic too), so "replace me" never rests on hue.
-#
-# $1 painted as something typed, with its placeholders set apart. Reads the
+# $1 painted as something typed, with its placeholders set apart.
+# A placeholder (`<path>`, `[kind]`) is muted italic and the brackets of an
+# optional part are muted, so "replace me" never rests on hue. Reads the
 # caller's `typed`, `hole`, `muted` and `reset`; sets REPLY.
 _shui_usage_paint() {
   emulate -L zsh
@@ -208,13 +202,8 @@ _shui_usage() {
   local -a lines=() pairs=()
 
   # Colour before bold: a 16-colour fallback may open with a reset.
-  local title="$bold" head="$bold" typed="" hole=""
-  case "${SHUI_USAGE_STYLE:-}" in
-    1) title="${SHUI_COLOR_PRIMARY}${bold}"; typed="$SHUI_COLOR_ACCENT" ;;
-    2) title="${SHUI_COLOR_PRIMARY}${bold}"; head="${SHUI_COLOR_ACCENT}${bold}"; typed="$bold" ;;
-    3) title="${SHUI_COLOR_PRIMARY}${bold}"; head="$title"; typed="$SHUI_COLOR_ACCENT" ;;
-  esac
-  [[ -n "$typed" ]] && hole="${muted}${SHUI_ITALIC}"
+  local title="${SHUI_COLOR_PRIMARY}${bold}" head="${SHUI_COLOR_ACCENT}${bold}"
+  local typed="$bold" hole="${muted}${SHUI_ITALIC}"
 
   line="${title}${name}${reset}"
   [[ -n "$summary" ]] && line+="${muted} ${dot} ${summary}${reset}"
