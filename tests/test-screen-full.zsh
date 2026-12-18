@@ -236,6 +236,11 @@ assert_eq "receipt --clear with no screen: nothing printed" "" "$_out"
 _out=$(shui screen receipt --clear -- "--clear")
 assert_eq "receipt --clear with no screen: the lines printed now, -- honoured" "--clear" "$_out"
 
+_t_section "tick, with no size to read"
+
+_out=$( stty() { return 1 }; _SHUI_SCREEN_ON=1 _SHUI_SCREEN_LEVEL=$ZSH_SUBSHELL _SHUI_SCREEN_FD=1 _SHUI_SCREEN_ROWS=40 _SHUI_SCREEN_COLS=120; _shui_screen_tick; print -r -- "rows $_SHUI_SCREEN_ROWS cols $_SHUI_SCREEN_COLS" )
+assert_eq "tick: a size it cannot read is no resize, nothing redrawn" "rows 40 cols 120" "$_out"
+
 _t_section "erase below"
 
 _out=$(_shui_erase_below)

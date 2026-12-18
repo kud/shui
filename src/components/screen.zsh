@@ -200,7 +200,7 @@ _shui_screen_tick() {
   emulate -L zsh
   _shui_screen_active || return 0
   local -a reply
-  _shui_screen_real_size
+  _shui_screen_real_size || return 0
   (( reply[1] == _SHUI_SCREEN_ROWS && reply[2] == _SHUI_SCREEN_COLS )) && return 0
   _SHUI_SCREEN_ROWS=$reply[1] _SHUI_SCREEN_COLS=$reply[2]
   _SHUI_SCREEN_RESIZED=1
@@ -339,12 +339,15 @@ _shui_screen_restore_trap() {
 }
 
 # The window's own rows and columns, whatever _shui_tty_size reports to the
-# components (the body's, while the screen is up). Sets reply.
+# components (the body's, while the screen is up). Sets reply; 24 by 80 and 1
+# when the terminal cannot be asked, which a redraw must not take for a resize.
 _shui_screen_real_size() {
   local size
   { size=$(stty size </dev/tty) } 2>/dev/null
   reply=(${=size})
-  (( ${#reply} == 2 && reply[1] > 0 && reply[2] > 0 )) || reply=(24 80)
+  (( ${#reply} == 2 && reply[1] > 0 && reply[2] > 0 )) && return 0
+  reply=(24 80)
+  return 1
 }
 
 # The body's first and last rows, and whether there are bars at all: under six
