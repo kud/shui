@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.9.2] — 2026-12-18
+
+### 🐛 Fixes
+
+- Every component takes `--` as end of options: what follows is text, never a flag, so `shui info -- -h` and `shui text -- "--force is dangerous"` print as written. Pickers take it before the prompt, as `multiselect` already did. Without `--` nothing changes. ([df358ed](https://github.com/kud/shui/commit/df358ed7c16aa04a769b61d3e98b01e4e4ff2c4a))
+- A message of `-n` or `-e` is no longer swallowed by `echo` when colour and icons are off.
+
+---
+
 ## [1.9.1] — 2026-12-18
 
 ### ✨ Improvements
