@@ -19,9 +19,20 @@ _shui_util() {
 # terminal to ask, 24×80.
 _shui_tty_size() {
   local size
-  size=$(stty size </dev/tty 2>/dev/null)
+  # The braces matter: redirections are opened left to right, so a 2>/dev/null
+  # on the command itself comes too late to hide a /dev/tty that cannot be opened.
+  { size=$(stty size </dev/tty) } 2>/dev/null
   reply=(${=size})
   (( ${#reply} == 2 && reply[1] > 0 && reply[2] > 0 )) || reply=(24 80)
+}
+
+# An icon and the space that follows it, or nothing at all. An icon set may leave
+# a glyph empty (SHUI_ICONS=none blanks every one), and an empty glyph must not
+# keep its gutter: the label would start one column in, behind a cell that is
+# not there. Sets REPLY.
+_shui_icon_cell() {
+  local color="$1" icon="$2"
+  REPLY="${icon:+${color}${icon}${SHUI_RESET} }"
 }
 
 # Display text for a caller's string: escape sequences removed, any other
