@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.9.0] — 2026-12-18
+
+### ✨ Features
+
+- `shui usage` renders a command's help in one shape: a `name · summary` title, then Usage with a row per `direct` and `interactive` form, Commands, Options, free groups, Examples and a See line. Entries are `term|description`; the `-h, --help` row is added unless `--no-help-row` is passed. No colour, glyph or box carries meaning, so a pipe gets the same text. ([be2100f](https://github.com/kud/shui/commit/be2100f02a2ace1bd4a48d29ddd09e818652cd8f))
+
+### 🐛 Fixes
+
+- An empty glyph no longer leaves a blank cell and gutter before a label (`SHUI_ICONS=none`, `TERM=dumb`).
+- A missing terminal no longer writes to stderr when the width is read.
+- Hyphens are counted once when the locale is not UTF-8.
+
+---
+
 ## [1.8.0] — 2026-12-16
 
 ### ✨ Features
