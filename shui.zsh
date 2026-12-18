@@ -178,11 +178,13 @@ STEP
   shui next-step <msg>
 
 TIMELINE
-  shui timeline start <title> [--steps="A|B|C"] [--on-interrupt=<function>]
-  shui timeline step <label> [--detail | --terminal] -- <command> [args…]
+  shui timeline start <title> [--steps="id:Label|…"] [--on-interrupt=<function>]
+  shui timeline step <label> [--id=<id>] [--detail | --terminal] -- <command> [args…]
+  shui timeline plan "id:Label|…"
   shui timeline note <text>
   shui timeline raw <output of another program>
   shui timeline confirm [--default=y|n] <question>
+  shui timeline secret [--id=<id>] <label>
   shui timeline end done|stopped|skipped <what changed>
 
 LOADER
@@ -327,11 +329,13 @@ _shui_help_cmd() {
       echo "Usage: shui spinner [--success=<msg>] [--fail=<msg>] <message> -- <command>"
       echo "Runs <command> with a spinner. Exits with the command's exit code." ;;
     timeline)
-      echo "Usage: shui timeline start <title> [--steps=\"A|B|C\"] [--on-interrupt=<function>]"
-      echo "       shui timeline step <label> [--detail | --terminal] -- <command> [args…]"
+      echo "Usage: shui timeline start <title> [--steps=\"id:Label|…\"] [--on-interrupt=<function>]"
+      echo "       shui timeline step <label> [--id=<id>] [--detail | --terminal] -- <command> [args…]"
+      echo "       shui timeline plan \"id:Label|…\""
       echo "       shui timeline note <text>"
       echo "       shui timeline raw <output of another program>"
       echo "       shui timeline confirm [--default=y|n] <question>"
+      echo "       shui timeline secret [--id=<id>] <label>"
       echo "       shui timeline end done|stopped|skipped <what changed>"
       echo "One rail from title to ending, for a command that runs top to bottom."
       echo ""
@@ -339,7 +343,10 @@ _shui_help_cmd() {
       echo "returns its exit code. On failure that output is shown as the reason."
       echo "  --detail    show the last line of the output beside the label"
       echo "  --terminal  leave the keyboard and the screen to the command; captures nothing"
+      echo "  --id        take the step's entry off the plan by id, whatever the label says"
       echo "confirm exits 0 for yes, 1 for no, 2 when there is no terminal to ask. Default is n."
+      echo "secret reads one hidden line into \$REPLY: 0, or 1 for closed input, 2 with no terminal, 130 for ctrl-c."
+      echo "plan replaces the steps still to come; they show dimmed under the live line."
       echo "Ctrl-C stops the step, calls the --on-interrupt function, draws the ending and exits 130."
       echo "Steps announced with --steps that never ran are listed as not run by end." ;;
     confirm)

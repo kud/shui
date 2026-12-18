@@ -10,14 +10,18 @@
 
 typeset -g  _SHUI_TIMELINE_OPEN=0
 typeset -ga _SHUI_TIMELINE_PENDING=()
+typeset -ga _SHUI_TIMELINE_PENDING_IDS=()
 typeset -g  _SHUI_TIMELINE_STEP=""
 typeset -g  _SHUI_TIMELINE_PID=""
 typeset -g  _SHUI_TIMELINE_FILE=""
 typeset -g  _SHUI_TIMELINE_LEVEL=0
 typeset -g  _SHUI_TIMELINE_LIVE_WIDTH=0
 typeset -g  _SHUI_TIMELINE_COLS=0
+typeset -g  _SHUI_TIMELINE_ROWS=0
 typeset -g  _SHUI_TIMELINE_LAST=""
 typeset -g  _SHUI_TIMELINE_STTY=""
+typeset -g  _SHUI_TIMELINE_ASK=""
+typeset -g  _SHUI_TIMELINE_ASK_STTY=""
 typeset -g  _SHUI_TIMELINE_HOOK=""
 typeset -g  _SHUI_TIMELINE_OLD_TRAP=""
 typeset -g  _SHUI_TIMELINE_OLD_FUNCTION=""
@@ -39,9 +43,9 @@ _shui_timeline() {
 
   case "$sub" in
     start) _shui_timeline_start "$@"; return ;;
-    step|note|raw|confirm|end) ;;
+    step|plan|note|raw|confirm|secret|end) ;;
     *)
-      printf "shui timeline: unknown subcommand '%s'\nUsage: shui timeline start|step|note|raw|confirm|end\n" "$sub" >&2
+      printf "shui timeline: unknown subcommand '%s'\nUsage: shui timeline start|step|plan|note|raw|confirm|secret|end\n" "$sub" >&2
       return 1 ;;
   esac
 
@@ -64,7 +68,7 @@ _shui_timeline_quiet() {
       (( $# > 1 )) || return 1
       shift
       if (( terminal )); then ( "$@" ); else ( "$@" ) >/dev/null 2>&1; fi ;;
-    confirm) return 2 ;;
+    confirm|secret) return 2 ;;
   esac
 }
 
@@ -80,19 +84,19 @@ _shui_timeline_start() {
 
   local title="" hook="" arg
   local -i literal=0
-  local -a steps=()
+  local steps=""
   for arg in "$@"; do
     (( literal )) && { title="$arg"; continue; }
     case "$arg" in
       --)               literal=1 ;;
-      --steps=*)        steps=("${(@s:|:)${arg#--steps=}}") ;;
+      --steps=*)        steps="${arg#--steps=}" ;;
       --on-interrupt=*) hook="${arg#--on-interrupt=}" ;;
       --*)              printf "shui timeline start: unknown option '%s'\n" "$arg" >&2; return 1 ;;
       *)                title="$arg" ;;
     esac
   done
   if [[ -z "$title" ]]; then
-    printf 'Usage: shui timeline start <title> [--steps="A|B|C"] [--on-interrupt=<function>]\n' >&2
+    printf 'Usage: shui timeline start <title> [--steps="id:Label|…"] [--on-interrupt=<function>]\n' >&2
     return 1
   fi
   if [[ -n "$hook" ]] && (( ! $+functions[$hook] )); then
@@ -102,7 +106,7 @@ _shui_timeline_start() {
 
   (( _SHUI_TIMELINE_OPEN )) || _shui_timeline_save_trap
   _SHUI_TIMELINE_OPEN=1
-  _SHUI_TIMELINE_PENDING=("${(@)steps:#}")
+  _shui_timeline_set_pending "$steps"
   _SHUI_TIMELINE_STEP=""
   _SHUI_TIMELINE_PID=""
   _SHUI_TIMELINE_HOOK="$hook"
@@ -205,8 +209,51 @@ _shui_timeline_end() {
   _shui_timeline_ending "$state" "$2"
 
   _SHUI_TIMELINE_OPEN=0
-  _SHUI_TIMELINE_PENDING=()
+  _SHUI_TIMELINE_PENDING=() _SHUI_TIMELINE_PENDING_IDS=()
   _shui_timeline_restore_trap
+}
+
+# What is still to come, replaced whole: for a plan that changes mid-run. An
+# empty plan clears it.
+_shui_timeline_plan() {
+  local -a reply
+  _shui_positional "$@"
+  _shui_timeline_set_pending "${(j:|:)reply}"
+}
+
+# "id:Label|…" into the pending labels and their ids. The id is what a step's
+# --id matches, so the finished line can say something else than the plan did.
+# A bare label, or one whose part before the colon is not a single word, is its
+# own id.
+_shui_timeline_set_pending() {
+  emulate -L zsh
+  setopt extended_glob
+  local entry
+  _SHUI_TIMELINE_PENDING=() _SHUI_TIMELINE_PENDING_IDS=()
+  for entry in "${(@s:|:)1}"; do
+    [[ -n "$entry" ]] || continue
+    if [[ "$entry" == (#b)([[:alnum:]_.-]##):(?*) ]]; then
+      _SHUI_TIMELINE_PENDING_IDS+=("$match[1]")
+      _SHUI_TIMELINE_PENDING+=("$match[2]")
+    else
+      _SHUI_TIMELINE_PENDING_IDS+=("$entry")
+      _SHUI_TIMELINE_PENDING+=("$entry")
+    fi
+  done
+}
+
+# Takes the first pending entry with this id, or with this label when no id is
+# given, off the plan.
+_shui_timeline_consume() {
+  local -i at
+  if [[ -n "$1" ]]; then
+    at=${_SHUI_TIMELINE_PENDING_IDS[(ie)$1]}
+  else
+    at=${_SHUI_TIMELINE_PENDING[(ie)$2]}
+  fi
+  (( at <= ${#_SHUI_TIMELINE_PENDING} )) || return 0
+  _SHUI_TIMELINE_PENDING[$at]=()
+  _SHUI_TIMELINE_PENDING_IDS[$at]=()
 }
 
 
@@ -217,12 +264,13 @@ _shui_timeline_end() {
 _shui_timeline_step() {
   setopt local_options no_monitor no_notify no_bg_nice
 
-  local label="" arg
+  local label="" id="" arg
   local -i detail=0 terminal=0 code=0
   while (( $# )) && [[ "$1" != -- ]]; do
     arg="$1"; shift
     case "$arg" in
       --detail)   detail=1 ;;
+      --id=*)     id="${arg#--id=}" ;;
       --terminal) terminal=1 ;;
       --*)        printf "shui timeline step: unknown option '%s'\n" "$arg" >&2; return 1 ;;
       *)          label="$arg" ;;
@@ -230,7 +278,7 @@ _shui_timeline_step() {
   done
   (( $# )) && shift
   if [[ -z "$label" ]] || (( ! $# )); then
-    printf 'Usage: shui timeline step <label> [--detail | --terminal] -- <command> [args…]\n' >&2
+    printf 'Usage: shui timeline step <label> [--id=<id>] [--detail | --terminal] -- <command> [args…]\n' >&2
     return 1
   fi
   if (( detail && terminal )); then
@@ -244,7 +292,7 @@ _shui_timeline_step() {
   # never depends on a flag or a terminal. It drops the inherited trap: one that
   # lands just before a `read` would be noted and then wait for the read to end.
   if (( terminal )); then
-    _shui_timeline_started "$label"
+    _shui_timeline_started "$label" "$id"
     _SHUI_TIMELINE_LAST=program
     _SHUI_TIMELINE_STTY=$(stty -g 2>/dev/null </dev/tty) 2>/dev/null || _SHUI_TIMELINE_STTY=""
     ( trap - INT; "$@" ) || code=$?
@@ -255,7 +303,7 @@ _shui_timeline_step() {
       printf 'shui timeline step: cannot write to %s\n' "${TMPDIR:-/tmp}" >&2
       return 1
     fi
-    _shui_timeline_started "$label"
+    _shui_timeline_started "$label" "$id"
     # A background job gets no keyboard, but keeps a stdin the caller piped in.
     if [[ -t 0 ]]; then
       ( trap - INT; "$@" ) </dev/null >&$out 2>&1 &
@@ -284,9 +332,7 @@ _shui_timeline_started() {
   _shui_timeline_glyphs
   _shui_timeline_gap
   _SHUI_TIMELINE_STEP="$1"
-  local -i at=${_SHUI_TIMELINE_PENDING[(ie)$1]}
-  (( at <= ${#_SHUI_TIMELINE_PENDING} )) && _SHUI_TIMELINE_PENDING[$at]=()
-  return 0
+  _shui_timeline_consume "${2:-}" "$1"
 }
 
 _shui_timeline_finished() {
@@ -350,7 +396,7 @@ _shui_timeline_live() {
   local REPLY text
   local -a frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
   local -A glyph
-  local -i frame=0 tick=0
+  local -i frame=0 tick=0 was=0
   _shui_timeline_glyphs
   (( glyph[ascii] )) && frames=('-' '\' '|' '/')
   _shui_timeline_foreign "$1"
@@ -360,12 +406,20 @@ _shui_timeline_live() {
   # waits for a foreground command, so a trap would hear of a resize too late.
   while kill -0 $_SHUI_TIMELINE_PID 2>/dev/null; do
     if (( tick % 10 == 0 )); then
+      was=$_SHUI_TIMELINE_COLS
       _shui_timeline_cols
-      _shui_timeline_clear_live
-      _shui_fit "$text" $(( _SHUI_TIMELINE_COLS - 15 ))
-      printf '%s%s  running%s    %s' "${glyph[primary]}" "${frames[frame % $#frames + 1]}" \
-        "${glyph[reset]}" "$REPLY"
-      _SHUI_TIMELINE_LIVE_WIDTH=$(( 14 + ${(m)#REPLY} ))
+      if (( frame && was == _SHUI_TIMELINE_COLS )); then
+        # Same width: only the spinner moves, so the tail under it stays still.
+        printf "\r%s%s%s\e[%dC" "${glyph[primary]}" "${frames[frame % $#frames + 1]}" \
+          "${glyph[reset]}" $(( _SHUI_TIMELINE_LIVE_WIDTH - 1 ))
+      else
+        _shui_timeline_clear_live
+        _shui_fit "$text" $(( _SHUI_TIMELINE_COLS - 15 ))
+        printf "%s%s  running%s    %s" "${glyph[primary]}" "${frames[frame % $#frames + 1]}" \
+          "${glyph[reset]}" "$REPLY"
+        _SHUI_TIMELINE_LIVE_WIDTH=$(( 14 + ${(m)#REPLY} ))
+        _shui_timeline_tail $_SHUI_TIMELINE_LIVE_WIDTH
+      fi
       (( frame++ ))
     fi
     (( tick++ ))
@@ -385,6 +439,35 @@ _shui_timeline_clear_live() {
   (( REPLY > 1 )) && printf '\e[%dA' $(( REPLY - 1 ))
   printf '\r\e[J'
   _SHUI_TIMELINE_LIVE_WIDTH=0
+}
+
+# _shui_timeline_tail <column> [<id to leave out>]
+# What is still to come, under the live line: one empty rail line, then at most
+# five rows, each cut to one, with no gap between them. Printed from the live
+# line, which it leaves the cursor on, at <column>. Clearing the live line clears
+# the tail with it. Nothing in a pipe, or in a window under 12 rows.
+_shui_timeline_tail() {
+  emulate -L zsh
+  local -i col=$1 i
+  local skip="${2:-}" out label REPLY
+  local -a labels=()
+  (( _SHUI_TIMELINE_COLS && _SHUI_TIMELINE_ROWS >= 12 )) || return 0
+  for (( i = 1; i <= ${#_SHUI_TIMELINE_PENDING}; i++ )); do
+    [[ -n "$skip" && "${_SHUI_TIMELINE_PENDING_IDS[i]}" == "$skip" ]] && continue
+    labels+=("${_SHUI_TIMELINE_PENDING[i]}")
+  done
+  (( $#labels )) || return 0
+  (( $#labels > 5 )) && labels=("${(@)labels[1,4]}" "and $(( $#labels - 4 )) more")
+
+  out=$'\n'"${glyph[muted]}${glyph[rail]}${glyph[reset]}"
+  for label in "${labels[@]}"; do
+    _shui_timeline_foreign "$label"
+    _shui_fit "$REPLY" $(( _SHUI_TIMELINE_COLS - 15 ))
+    out+=$'\n'"${glyph[muted]}${glyph[pending]}${(l:13:)}${REPLY}${glyph[reset]}"
+  done
+  out+=$'\e['$(( $#labels + 1 ))$'A\r'
+  (( col > 0 )) && out+=$'\e['$col'C'
+  printf '%s' "$out"
 }
 
 # ── confirm ──────────────────────────────────────────────────────────────────
@@ -440,7 +523,8 @@ _shui_timeline_confirm() {
   # Back up beside the hint, where the answer will be.
   local -i col=$(( widths[-1] + 1 ))
   (( col >= _SHUI_TIMELINE_COLS )) && col=$(( _SHUI_TIMELINE_COLS - 1 ))
-  printf '\e[A\r\e[%dC' $col
+  printf "\e[A\r\e[%dC" $col
+  _shui_timeline_tail $col
 
   while [[ -z "$answer" ]]; do
     if ! _shui_read_key; then answer="could not ask"; break; fi
@@ -471,6 +555,76 @@ _shui_timeline_confirm() {
     interrupted) kill -INT $sysparams[pid]; return 130 ;;
     *)           return 2 ;;
   esac
+}
+
+# ── secret ───────────────────────────────────────────────────────────────────
+
+# One hidden line, asked on the rail. 0 with the line in REPLY, 1 when the input
+# was closed, 2 when there is nobody to ask, 130 for ctrl-c. The question is
+# cleared once answered, so what the caller draws next takes its place: a step,
+# or a note and the same question again.
+#
+# Read the way the password component reads: canonical, echo off, ctrl-c left a signal, the shape
+# a terminal watches for before it turns on secure keyboard entry. Ctrl-C reaches
+# the timeline's own trap, and _shui_timeline_stop_step puts the terminal back.
+_shui_timeline_secret() {
+  emulate -L zsh
+
+  local label="" id="" arg
+  local -i literal=0
+  for arg in "$@"; do
+    (( literal )) && { label="$arg"; continue; }
+    case "$arg" in
+      --)      literal=1 ;;
+      --id=*)  id="${arg#--id=}" ;;
+      --*)     printf "shui timeline secret: unknown option '%s'\n" "$arg" >&2; return 1 ;;
+      *)       label="$arg" ;;
+    esac
+  done
+  if [[ -z "$label" ]]; then
+    printf 'Usage: shui timeline secret [--id=<id>] <label>\n' >&2
+    return 1
+  fi
+
+  [[ -t 1 ]] || return 2
+
+  local -A glyph
+  local -a reply
+  local old_stty value="" text
+  local -i closed=0
+  _shui_timeline_glyphs
+  _shui_timeline_cols
+
+  if ! { old_stty=$(stty -g </dev/tty) &&
+    stty -echo icanon isig </dev/tty >/dev/null } 2>/dev/null; then
+    _shui_timeline_entry unanswered "$label could not ask"
+    return 2
+  fi
+
+  _shui_timeline_gap
+  _shui_timeline_foreign "$label"
+  # One cell is kept free after the label, where the cursor waits.
+  _shui_fit "$REPLY" $(( _SHUI_TIMELINE_COLS - 16 ))
+  text="$REPLY"
+  printf '%s%s  your turn%s  %s ' "${glyph[primary]}" "${glyph[asking]}" "${glyph[reset]}" "$text"
+  _SHUI_TIMELINE_LIVE_WIDTH=$(( 15 + ${(m)#text} ))
+  _shui_timeline_tail $_SHUI_TIMELINE_LIVE_WIDTH "$id"
+
+  _SHUI_TIMELINE_ASK="$label" _SHUI_TIMELINE_ASK_STTY="$old_stty"
+  IFS= read -r value </dev/tty || closed=1
+  # Ctrl-C at a prompt: the trap has already closed the rail.
+  [[ -n "$_SHUI_TIMELINE_ASK" ]] || return 130
+  stty "$old_stty" </dev/tty >/dev/null 2>&1
+  _SHUI_TIMELINE_ASK="" _SHUI_TIMELINE_ASK_STTY=""
+
+  _shui_timeline_cols
+  _shui_timeline_clear_live
+  _SHUI_TIMELINE_LAST=gap
+  if (( closed )); then
+    _shui_timeline_entry unanswered "$label no input"
+    return 1
+  fi
+  REPLY="$value"
 }
 
 # ── ctrl-c ───────────────────────────────────────────────────────────────────
@@ -525,6 +679,11 @@ _shui_timeline_stop_step() {
   if [[ -n "$_SHUI_TIMELINE_STEP" ]]; then
     _shui_timeline_entry stopped "$_SHUI_TIMELINE_STEP ${glyph[dot]} interrupted"
     _SHUI_TIMELINE_STEP=""
+  fi
+  if [[ -n "$_SHUI_TIMELINE_ASK" ]]; then
+    [[ -n "$_SHUI_TIMELINE_ASK_STTY" ]] && stty "$_SHUI_TIMELINE_ASK_STTY" </dev/tty 2>/dev/null
+    _shui_timeline_entry unanswered "$_SHUI_TIMELINE_ASK interrupted"
+    _SHUI_TIMELINE_ASK="" _SHUI_TIMELINE_ASK_STTY=""
   fi
 
   # What ignores TERM gets a second to leave by itself. The wait is a `sleep`, not
@@ -594,12 +753,12 @@ _shui_timeline_glyphs() {
   emulate -L zsh
   glyph=(
     ascii 0  top ┌  rail │  dot ·
-    done ✓  stopped ✗  skipped -  asking ◆  answered ◇  unanswered -
+    done ✓  stopped ✗  skipped -  asking ◆  answered ◇  unanswered -  pending ○
   )
   if [[ "${_SHUI_ICONS:-}" == ascii ]] || ! eval ": \$'\\U2713'" 2>/dev/null; then
     glyph=(
       ascii 1  top /  rail '|'  dot -
-      done +  stopped x  skipped -  asking '*'  answered o  unanswered -
+      done +  stopped x  skipped -  asking '*'  answered o  unanswered -  pending .
     )
   fi
   glyph+=(color 0 muted '' bold '' primary '' success '' error '' reset '')
@@ -615,9 +774,10 @@ _shui_timeline_glyphs() {
 # than printing: inside $(…) stdout is the capture pipe, never the terminal.
 _shui_timeline_cols() {
   local -a reply
-  _SHUI_TIMELINE_COLS=0
+  _SHUI_TIMELINE_COLS=0 _SHUI_TIMELINE_ROWS=0
   [[ -t 1 ]] || return 0
   _shui_tty_size
+  _SHUI_TIMELINE_ROWS=$reply[1]
   _SHUI_TIMELINE_COLS=$(( reply[2] < 24 ? 24 : reply[2] ))
 }
 
