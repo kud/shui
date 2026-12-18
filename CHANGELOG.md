@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.12.0] — 2026-12-18
+
+### ✨ Features
+
+- `shui multiselect --columns` can group its rows with `--groups=<array>` (one `mode:title` per row): headers with counts that the cursor steps over, a `collapsed` group shown as one line until `tab` opens it, and a `done` group shown as one muted line of its ids, still tickable once opened. `a` ticks the cursor's group. ([f00cfc9](https://github.com/kud/shui/commit/f00cfc9b38d8e9700eba9d43061afbd63e839302))
+- `--bind=v,tab` hands chosen keys back to your script: exit 3, a state line, then the ticked ids. `--resume=<state>` and `--selected=<array>` reopen the picker exactly where it was.
+- `--detail=<function>` draws a pane for the highlighted row, pinned above the footer: it never moves as the list scrolls or a group opens, inside `shui screen` and inline.
+- Inside `shui screen`, the `--footer` line goes to the screen's footer bar, so it can carry the keys and a live count such as `⏎ rotate 3`. The picker redraws itself when the window is resized.
+- Cells take `{prod:prod}` for the bold PROD badge (`[PROD]` without colour), and a cell of `—` is drawn blank.
+- Try it on invented data: `zsh examples/picker.zsh` (or `mise run demo:picker`).
+
+---
+
 ## [1.11.0] — 2026-12-18
 
 ### ✨ Features
