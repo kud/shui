@@ -68,7 +68,7 @@ P=$_SHUI_PROD_SGR
 assert_eq "{prod:…} is a padded uppercase block"  "${P} PROD ${Z}|6"   "$(_m '{prod:prod}')"
 assert_eq "it sits inside a cell with text"      "x ${P} PROD ${Z}|8" "$(_m 'x {prod:prod}')"
 assert_contains "the text is bold black"           $'\e[1;30m' "$P"
-assert_contains "the background is 208"         "48;5;208" "$(FORCE_COLOR=1 zsh -fc "source '${SHUI_DIR}/shui.zsh'; _shui_markup_prod_sgr; print -r -- \$_SHUI_PROD_SGR" | cat -v)"
+assert_contains "the background is 208"         "48;5;208" "$(TERM=xterm-256color FORCE_COLOR=1 zsh -fc "source '${SHUI_DIR}/shui.zsh'; _shui_markup_prod_sgr; print -r -- \$_SHUI_PROD_SGR" | cat -v)"
 _out=$(NO_COLOR=1 zsh -fc "source '${SHUI_DIR}/shui.zsh'; local -a reply; _shui_markup '{prod:prod}'; print -r -- \"\${reply[1]}|\${reply[2]}\"")
 assert_eq "NO_COLOR: [PROD]" "[PROD]|6" "$_out"
 
