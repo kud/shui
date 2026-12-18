@@ -8,6 +8,7 @@
 # CHECK=fail        the Check step fails, and gives its reason in one line
 # BUILD=fail|slow   how the Build step behaves
 # ENTER=y           Enter means yes at the question
+# WAIT_FOR_TYPEAHEAD wait for readable terminal input before asking
 # HOOK=0            no --on-interrupt function
 # TREE=<file>       where slow commands write their process ids
 # OLD_TRAP=<text>   an INT trap set before the timeline starts
@@ -53,6 +54,10 @@ case "$1" in
     [[ "${BUILD:-}" == fail ]] && detail=()
     shui timeline step Check --detail -- check || stop $?
     shui timeline step Build $detail -- build || stop $?
+    if [[ "${WAIT_FOR_TYPEAHEAD:-}" == 1 ]]; then
+      # Synchronize with input already queued on the tty without consuming it.
+      zmodload zsh/zselect && zselect -r -t 1000 0 </dev/tty || stop 1
+    fi
     shui timeline confirm --default=${ENTER:-n} 'Publish 1.4.0?'
     case $? in
       0) ;;
