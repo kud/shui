@@ -206,25 +206,40 @@ assert_eq "UTF-8: the separator is U+00B7" "6120c2b720620a" "$_dot"
 _t_section "style reinforces, never carries"
 # ---------------------------------------------------------------------------
 
-_B=$'\033[1m' _M=$'\033[2m' _R=$'\033[0m'
-_out=$(_render FORCE_COLOR=1 -- $_FULL)
+# Weight carries the hierarchy and hue only adds to it: the name and the
+# headings are the two coloured things, and both are bold as well. The depth is
+# pinned so the two hues are the 256-colour cells whatever terminal runs this.
+_B=$'\033[1m' _M=$'\033[2m' _I=$'\033[3m' _R=$'\033[0m'
+_P=$'\033[38;5;208m' _A=$'\033[38;5;110m'
+_out=$(_render FORCE_COLOR=1 TERM=xterm-256color -- $_FULL)
 _lines=("${(@f)_out}")
 
-assert_eq "name bold, summary muted" \
-  "${_B}tmp${_R}${_M} · temporary file manager${_R}" "$_lines[1]"
-assert_eq "heading bold, default foreground" "${_B}Usage${_R}" "$_lines[3]"
-assert_eq "mode label muted, form plain" \
-  "  ${_M}direct${_R}       tmp <command> [options]" "$_lines[4]"
+assert_eq "name bold in primary, summary muted" \
+  "${_P}${_B}tmp${_R}${_M} · temporary file manager${_R}" "$_lines[1]"
+assert_eq "heading bold in accent" "${_A}${_B}Usage${_R}" "$_lines[3]"
+assert_eq "mode label muted, what is typed bold, placeholders muted italic" \
+  "  ${_M}direct${_R}       ${_B}tmp ${_R}${_M}${_I}<command>${_R}${_B} ${_R}${_M}${_I}[options]${_R}" "$_lines[4]"
 assert_eq "note muted" \
-  "  ${_M}interactive${_R}  tmp${_M} · opens a picker${_R}" "$_lines[5]"
-assert_eq "term and description carry no style" \
-  "  open        open tmp folder in Finder" "$_lines[8]"
-assert_eq "example plain, its note muted" \
-  "  tmp clean --dry-run${_M} · list what would be trashed${_R}" "$_lines[17]"
+  "  ${_M}interactive${_R}  ${_B}tmp${_R}${_M} · opens a picker${_R}" "$_lines[5]"
+assert_eq "term bold, description plain" \
+  "  ${_B}open${_R}        open tmp folder in Finder" "$_lines[8]"
+assert_eq "example bold, its note muted" \
+  "  ${_B}tmp clean --dry-run${_R}${_M} · list what would be trashed${_R}" "$_lines[17]"
 assert_eq "See line muted" "${_M}See ambre tools --help${_R}" "$_lines[20]"
 
-_hues=$(print -r -- "$_out" | grep -cE $'\033\\[[0-9;]*(3[0-9]|4[0-9]|9[0-9]|10[0-9])[;m]' || true)
-assert_eq "no hue anywhere" "0" "${_hues:-0}"
+_out2=$(_render FORCE_COLOR=1 TERM=xterm-256color -- --name=x --direct="x [-d <dir>]" --no-help-row)
+assert_contains "brackets of an optional part muted, its flag bold" \
+  "${_M}[${_R}${_B}-d ${_R}${_M}${_I}<dir>${_R}${_M}]${_R}" "$_out2"
+
+_hue=$'\033\\[[0-9;]*(3[0-9]|4[0-9]|9[0-9]|10[0-9])[;m]'
+_hues=$(print -r -- "$_out" | grep -cE "$_hue" || true)
+assert_eq "hue on the name and the four headings, nowhere else" "5" "${_hues:-0}"
+_thin=$(print -r -- "$_out" | grep -E "$_hue" | grep -cvE "${_hue}"$'[0-9;]*m?\033\\[1m' || true)
+assert_eq "every hue is bold too" "0" "${_thin:-0}"
+
+_out16=$(_render FORCE_COLOR=1 TERM=dumb -- $_FULL)
+assert_eq "16 colours: same characters" "$(<"$_FIX/full.txt")" "$(strip_ansi "$_out16")"
+assert_contains "16 colours: the heading is still bold" $'m\033[1mUsage' "$_out16"
 assert_eq "colour changes no visible character" "$(<"$_FIX/full.txt")" "$(strip_ansi "$_out")"
 
 _out=$(_render FORCE_COLOR=1 NO_COLOR=1 -- $_FULL)

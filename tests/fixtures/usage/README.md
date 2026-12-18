@@ -17,6 +17,6 @@ compares it with `cmp`, so a trailing blank line or a column one space off fails
 | `own-help.txt` | an `--option` naming `--help` replaces the automatic row |
 | `no-help-row.txt` | `--no-help-row` with other options |
 
-`full.colour.txt` is `full.txt` with colour forced, escapes written as `^[` by
-`cat -v`. It is there to be read in review and is not compared by a test: the
+`full.colour.txt` is `full.txt` with colour forced on a 256-colour terminal,
+escapes written as `^[` by `cat -v`. It is there to be read in review and is not compared by a test: the
 test asserts each style on its own line instead.

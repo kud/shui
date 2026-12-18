@@ -246,10 +246,14 @@ Options
 The width is the terminal's, or 80 when there is none to ask. Examples are never
 wrapped: they are there to be copied.
 
-**Style.** The text is the whole design: bold for the name and the headings,
-muted for the mode labels, the notes and the See line, and no colour, icon, box
-or rule anywhere. Piped, under `NO_COLOR` or with any icon set, the output is
-the same characters with no escapes. The `·` becomes `-` when the locale is not
+**Style.** The text is the design and style reinforces it, by weight before
+hue. What you type (a command, a flag, an example) is bold; what you replace
+(`<path>`, `[options]`) is muted italic; what you read is plain. The mode
+labels, the notes and the See line are muted. Hue marks two things only, the
+name in the primary colour and the headings in the accent, and both are bold
+too, so nothing depends on telling two colours apart. No icon, box or rule.
+Piped, under `NO_COLOR` or with any icon set, the output is the same characters
+with no escapes. The `·` becomes `-` when the locale is not
 UTF-8.
 
 Help goes to stdout, so `tmp --help | less` works; a caller printing it after a

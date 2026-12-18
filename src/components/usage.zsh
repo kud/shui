@@ -17,8 +17,11 @@
 #
 # Help is the one output read through a pipe as often as on a terminal
 # (`cmd --help | less`, `| grep`), so the text is the design and style only
-# reinforces it: bold and muted, no hue, no icon, no box, no rule. With colour
-# off the bytes are the layout, which is what tests/fixtures/usage pins.
+# reinforces it, by weight before hue: what you type is bold, what you replace
+# is muted italic, what you read is plain. Hue marks two things, the name
+# (primary) and the headings (accent), and both are bold as well. No icon, no
+# box, no rule. With colour off the bytes are the layout, which is what
+# tests/fixtures/usage pins.
 #
 # The middle dot separates a thing from the remark about it. It is the only
 # character here above 0x7F, and a non-UTF-8 locale gets a hyphen instead; the
@@ -89,6 +92,27 @@ _shui_usage_wrap() {
   [[ -n "$line" ]] && reply+=("$line")
 }
 
+# $1 painted as something typed, with its placeholders set apart.
+# A placeholder (`<path>`, `[kind]`) is muted italic and the brackets of an
+# optional part are muted, so "replace me" never rests on hue. Reads the
+# caller's `typed`, `hole`, `muted` and `reset`; sets REPLY.
+_shui_usage_paint() {
+  emulate -L zsh
+  local rest="$1" out="" pre
+  if [[ -z "${typed}${hole}" ]]; then
+    REPLY="$rest"
+    return
+  fi
+  while [[ "$rest" =~ '<[^>]+>|\[[a-z][a-z-]*\]|[][]' ]]; do
+    pre="${rest[1,MBEGIN-1]}"
+    [[ -n "$pre" ]] && out+="${typed}${pre}${reset}"
+    if (( ${#MATCH} == 1 )); then out+="${muted}${MATCH}${reset}"; else out+="${hole}${MATCH}${reset}"; fi
+    rest="${rest[MEND+1,-1]}"
+  done
+  [[ -n "$rest" ]] && out+="${typed}${rest}${reset}"
+  REPLY="$out"
+}
+
 # One section's rows as a two-column grid, appended to the caller's `lines`.
 # Arguments: the terminal width, then term/description pairs. The term column is
 # as wide as the widest term here; a description too long for the terminal
@@ -98,7 +122,7 @@ _shui_usage_grid() {
   local -i width=$1 termw=$_SHUI_USAGE_TERM_FLOOR len i=0
   shift
 
-  local term desc extra
+  local term desc extra REPLY
   local -a lens=()
   for term desc in "$@"; do
     len=$(_shui_visible_len "$term")
@@ -108,6 +132,7 @@ _shui_usage_grid() {
 
   for term desc in "$@"; do
     (( i++ ))
+    _shui_usage_paint "$term"; term="$REPLY"
     if [[ -z "$desc" ]]; then
       lines+=("  ${term}")
       continue
@@ -124,7 +149,7 @@ _shui_usage() {
   emulate -L zsh
   setopt extended_glob
 
-  local name="" summary="" see="" arg
+  local name="" summary="" see="" arg REPLY
   local -i help_row=1 width=0 has_name=0 gi
   local -a directs=() interactives=() commands=() options=() examples=()
   local -a group_titles=() group_of=() group_rows=()
@@ -176,7 +201,11 @@ _shui_usage() {
   local entry line
   local -a lines=() pairs=()
 
-  line="${bold}${name}${reset}"
+  # Colour before bold: a 16-colour fallback may open with a reset.
+  local title="${SHUI_COLOR_PRIMARY}${bold}" head="${SHUI_COLOR_ACCENT}${bold}"
+  local typed="$bold" hole="${muted}${SHUI_ITALIC}"
+
+  line="${title}${name}${reset}"
   [[ -n "$summary" ]] && line+="${muted} ${dot} ${summary}${reset}"
   lines+=("$line")
 
@@ -184,15 +213,17 @@ _shui_usage() {
   # A command that declares no form at all still has one: its own name.
   (( ${#directs} + ${#interactives} )) || directs=("$name")
 
-  lines+=("" "${bold}Usage${reset}")
+  lines+=("" "${head}Usage${reset}")
   # A direct form is a synopsis and takes no note, so its pipes are its own:
   # `fmt [--mode=a|b]` is written as it reads.
   for entry in "${(@)directs}"; do
-    lines+=("  ${muted}direct${reset}${(l:_SHUI_USAGE_MODE_WIDTH - 6 + 2:):-}${entry}")
+    _shui_usage_paint "$entry"
+    lines+=("  ${muted}direct${reset}${(l:_SHUI_USAGE_MODE_WIDTH - 6 + 2:):-}${REPLY}")
   done
   for entry in "${(@)interactives}"; do
     _shui_usage_split "$entry"
-    line="  ${muted}interactive${reset}${(l:_SHUI_USAGE_MODE_WIDTH - 11 + 2:):-}${reply[1]}"
+    _shui_usage_paint "$reply[1]"
+    line="  ${muted}interactive${reset}${(l:_SHUI_USAGE_MODE_WIDTH - 11 + 2:):-}${REPLY}"
     [[ -n "$reply[2]" ]] && line+="${muted} ${dot} ${reply[2]}${reset}"
     lines+=("$line")
   done
@@ -203,7 +234,7 @@ _shui_usage() {
     for entry in "${(@)commands}"; do
       _shui_usage_split "$entry"; pairs+=("$reply[1]" "$reply[2]")
     done
-    lines+=("" "${bold}Commands${reset}")
+    lines+=("" "${head}Commands${reset}")
     _shui_usage_grid $width "${(@)pairs}"
   fi
 
@@ -217,7 +248,7 @@ _shui_usage() {
   done
   (( help_row )) && pairs+=("-h, --help" "show this help")
   if (( ${#pairs} )); then
-    lines+=("" "${bold}Options${reset}")
+    lines+=("" "${head}Options${reset}")
     _shui_usage_grid $width "${(@)pairs}"
   fi
 
@@ -230,17 +261,18 @@ _shui_usage() {
       _shui_usage_split "$group_rows[ri]"; pairs+=("$reply[1]" "$reply[2]")
     done
     (( ${#pairs} )) || continue
-    lines+=("" "${bold}${group_titles[gi]}${reset}")
+    lines+=("" "${head}${group_titles[gi]}${reset}")
     _shui_usage_grid $width "${(@)pairs}"
   done
 
   # ── Examples ───────────────────────────────────────────────────────────────
   # A command line is never wrapped or padded: it is there to be copied.
   if (( ${#examples} )); then
-    lines+=("" "${bold}Examples${reset}")
+    lines+=("" "${head}Examples${reset}")
     for entry in "${(@)examples}"; do
       _shui_usage_split "$entry"
-      line="  ${reply[1]}"
+      _shui_usage_paint "$reply[1]"
+      line="  ${REPLY}"
       [[ -n "$reply[2]" ]] && line+="${muted} ${dot} ${reply[2]}${reset}"
       lines+=("$line")
     done
