@@ -400,6 +400,6 @@ _shui_list_render_columns() {
     drawn+=($(( 2 + reply[2] )))
   fi
 
-  (( ${#drawn} < climbed )) && printf '\033[J'
+  (( ${#drawn} < climbed )) && _shui_erase_below
   return 0
 }

@@ -38,7 +38,7 @@ _shui() {
     'spacer:blank lines'
     'center-text:centre text in the terminal'
     'fence:labelled fence line'
-    'screen:header + run a command with elapsed time'
+    'screen:full screen (enter, frame, leave), or a header and a timed command'
     'timer-start:begin a step timer'
     'timer-end:end a step timer'
     # inline blocks
@@ -111,8 +111,22 @@ _shui() {
       ;;
     args)
       case ${line[1]} in
-        text|badge|pill|message)
+        text|pill|message)
           _describe -t types 'type' types ;;
+        badge)
+          local -a badge_types=($types prod)
+          _describe -t types 'type' badge_types ;;
+        screen)
+          local -a subs=(
+            'enter:switch to the full screen and draw the frame'
+            'frame:change the bar text and redraw it'
+            'clear:empty the body'
+            'tick:redraw the frame after a resize'
+            'receipt:queue a line for the main screen'
+            'leave:back to the main screen, then the receipt'
+            'active:exit 0 while the screen is up'
+          )
+          _describe -t subcommands 'screen subcommand' subs ;;
         theme)
           local -a subs=(
             'list:list available themes'

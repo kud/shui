@@ -28,7 +28,7 @@ src/
     text.zsh              # bold, dim, italic, underline, text --color=
     message.zsh           # success, error, warning, info
     layout.zsh            # section, subtitle, subsection, divider, spacer
-    badge.zsh             # inline solid-background label
+    badge.zsh             # inline solid-background label; `prod` is bold, uppercase, black on 208, [PROD] without colour
     pill.zsh              # inline rounded-edge tag
     box.zsh               # bordered content block
     table.zsh             # pipe-separated column table
@@ -38,7 +38,7 @@ src/
     timeline.zsh          # one rail from title to ending: start, step, plan, note, raw, confirm, secret, end. Contract in docs/timeline.mdx, fixtures shared with @kud/ink-ui in tests/fixtures/timeline
     loader.zsh            # indeterminate loader — looping indicator (--style=dots|pulse|spinner)
     animation.zsh         # one-shot text effects — typewriter, fade-in
-    screen.zsh            # section header + command runner with elapsed time; also timer-start/timer-end for per-step timing
+    screen.zsh            # full screen (enter|frame|clear|tick|receipt|leave|active: alternate screen, bars, DECSTBM body, one restore path, pty-tested in tests/test-screen-full.zsh); the older section header + timed command runner; timer-start/timer-end
     tabs.zsh              # live horizontal tab bar — ←/→/1-9 move, enter confirms
     interactive.zsh       # confirm, select, radio, multiselect, input (--validate=email|url|number|<regex>), password (hidden, sudo-style so secure keyboard entry engages; --mask for stars)
     columns.zsh           # multiselect --columns: cell markup, column fitting, detail pane and footer renderer

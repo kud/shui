@@ -142,6 +142,12 @@ LAYOUT
   shui spacer [n]
   shui screen <title> -- <command> [args…]
 
+FULL SCREEN
+  shui screen enter [--title=<text>] [--right=<text>] [--footer=<text>]
+  shui screen frame [--title=<text>] [--right=<text>] [--footer=<text>]
+  shui screen clear | tick | leave | active
+  shui screen receipt <line>
+
 INLINE  (use inside $(...))
   shui badge <type> <text>
   shui pill <type> <text>
@@ -269,7 +275,20 @@ _shui_help_cmd() {
       echo "Prints a ${cmd} heading." ;;
     screen)
       echo "Usage: shui screen <title> -- <command> [args…]"
-      echo "Renders a section header, runs <command>, then shows elapsed time." ;;
+      echo "Renders a section header, runs <command>, then shows elapsed time."
+      echo
+      echo "Usage: shui screen enter|frame [--title=<text>] [--right=<text>] [--footer=<text>]"
+      echo "       shui screen clear|tick|leave|active"
+      echo "       shui screen receipt <line>"
+      echo "The alternate screen: a top bar, a scrolling body, a footer bar."
+      echo "  enter    switch to it and draw the frame"
+      echo "  frame    change the bars' text and redraw them"
+      echo "  clear    empty the body"
+      echo "  tick     redraw the frame if the window was resized"
+      echo "  receipt  queue a line to print once the screen is left"
+      echo "  leave    back to the main screen, then print the receipt"
+      echo "  active   exit 0 while the screen is up"
+      echo "Restored on exit, INT and TERM. Does nothing when not a terminal or with SHUI_NO_SCREEN=1." ;;
     divider)
       echo "Usage: shui divider"
       echo "Prints a full-width horizontal rule." ;;
@@ -284,7 +303,8 @@ _shui_help_cmd() {
     badge)
       echo "Usage: shui badge <type> <text>"
       echo "Inline solid-background label. Use inside \$(...)."
-      echo "Types: success error warning info primary muted" ;;
+      echo "Types: success error warning info primary muted prod"
+      echo "prod: bold, uppercase, black on orange; [PROD] without colour" ;;
     pill)
       echo "Usage: shui pill <type> <text>"
       echo "       shui pill <0-255> <text>"
@@ -428,7 +448,7 @@ shui() {
       _shui_message_simple "${_shui_cmd%-simple}" "$@" ;;
     muted)                                                     _shui_message_simple "muted" "$@" ;;
     section|subtitle|subsection|divider|hr|spacer|center-text|fence) _shui_layout  "$_shui_cmd" "$@" ;;
-    screen)       _shui_screen      "$@" ;;
+    screen)       _shui_screen_dispatch "$@" ;;
     timer-start)  _shui_timer_start      ;;
     timer-end)    _shui_timer_end   "$@" ;;
     badge)        _shui_badge       "$@" ;;

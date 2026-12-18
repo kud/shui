@@ -88,7 +88,12 @@ _shui_select() {
 _shui_read_key() {
   emulate -L zsh
   local c seq
-  IFS= read -rk1 c </dev/tty || return 1
+  if _shui_screen_active; then
+    _shui_screen_wait_key || return 1
+    c="$REPLY"
+  else
+    IFS= read -rk1 c </dev/tty || return 1
+  fi
   case "$c" in
     $'\r'|$'\n') REPLY=enter; return 0 ;;
     $'\033')     ;;
@@ -281,7 +286,7 @@ _shui_list_render() {
 
   # A frame shorter than the last one (the window shrank, the list stopped being
   # clipped) leaves the old frame's tail below it.
-  (( ${#drawn} < climbed )) && printf '\033[J'
+  (( ${#drawn} < climbed )) && _shui_erase_below
   return 0
 }
 
