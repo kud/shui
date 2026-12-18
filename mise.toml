@@ -9,3 +9,7 @@ run = "zsh -n shui.zsh && zsh -n src/**/*.zsh && echo 'OK'"
 [tasks.demo]
 description = "Run the visual component demo"
 run = "zsh scripts/demo.zsh"
+
+[tasks."demo:picker"]
+description = "Try the grouped multiselect picker on invented data (full screen)"
+run = "zsh examples/picker.zsh"

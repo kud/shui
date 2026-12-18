@@ -162,6 +162,12 @@ _shui() {
             '--keys=[key hint text]:text:' \
             '--details=[array of detail panes, one per row]:array:_parameters -g "*array*"' \
             '--footer=[function printing the footer line]:function:_functions' \
+            '--groups=[array of mode:title, one per row]:array:_parameters -g "*array*"' \
+            '--bind=[keys that hand control back, comma-separated]:keys:' \
+            '--resume=[state line from a bound key]:state:' \
+            '--selected=[array of ids ticked at the start]:array:_parameters -g "*array*"' \
+            '--detail=[function drawing the pane for the cursor row]:function:_functions' \
+            '--detail-height=[pane height]:lines:' \
             '*:prompt and options:' ;;
         usage)
           _arguments \

@@ -19,6 +19,8 @@ typeset -gi _SHUI_PANE_MAX=6
 #
 #   {style:text}   paints text; style is success, warning, error, info, muted
 #                  or bold. Spans do not nest.
+#   {prod:text}    the prod badge: uppercase, bold black on orange, one space
+#                  each side; [TEXT] without colour, as `shui badge prod`
 #   {{  }}         a literal { (anywhere) or } (inside a span; outside one a }
 #                  is always literal)
 #
@@ -50,7 +52,7 @@ _shui_markup() {
       text="${text#\{}"
       continue
     fi
-    if [[ "$text" == (#b)(success|warning|error|info|muted|bold):(*) ]]; then
+    if [[ "$text" == (#b)(success|warning|error|info|muted|bold|prod):(*) ]]; then
       name=$match[1] rest=$match[2] body="" ok=0
       while [[ "$rest" == *'}'* ]]; do
         body+="${rest%%\}*}"
@@ -65,6 +67,15 @@ _shui_markup() {
       done
       if (( ok )); then
         [[ -n "$plain" ]] && { seg_style+=(""); seg_text+=("$plain"); plain=""; }
+        if [[ "$name" == prod ]]; then
+          # The prod badge: a padded block, or [PROD] where there is no colour.
+          body="${(U)body}"
+          if _shui_markup_plain; then
+            name="" body="[$body]"
+          else
+            body=" $body "
+          fi
+        fi
         seg_style+=("$name")
         seg_text+=("$body")
         text="$rest"
@@ -109,6 +120,7 @@ _shui_markup() {
       info)    token="$SHUI_COLOR_INFO" ;;
       muted)   token="$SHUI_COLOR_MUTED" ;;
       bold)    token="$SHUI_BOLD" ;;
+      prod)    _shui_markup_prod_sgr; token="$_SHUI_PROD_SGR" ;;
       *)       out+="${seg_text[i]}"; continue ;;
     esac
     out+="${token}${seg_text[i]}${SHUI_RESET}${base}"
@@ -246,6 +258,8 @@ _shui_columns_line() {
   local -i k first=1 w pad width=0
   for k in "${col_show[@]}"; do
     words=(${=col_spec[k]})
+    # A lone dash says "nothing here": drawn blank, ink with no information.
+    [[ "${cells[k]:-}" == "—" ]] && cells[k]=""
     w=${words[2]}
     base="$2"
     if (( w == 0 )); then
@@ -402,4 +416,17 @@ _shui_list_render_columns() {
 
   (( ${#drawn} < climbed )) && _shui_erase_below
   return 0
+}
+
+# Whether {prod:…} falls back to [PROD]: no colour, or a theme with no reset
+# (plain), where the block would be left unclosed. Same rule as `shui badge prod`.
+_shui_markup_plain() {
+  [[ -n "${NO_COLOR:-}" ]] || (( _SHUI_COLOR_DEPTH == 0 )) || [[ -z "$SHUI_RESET" ]]
+}
+
+# The prod badge's SGR, black bold on orange, worked out once per shell.
+typeset -g _SHUI_PROD_SGR=""
+_shui_markup_prod_sgr() {
+  [[ -n "$_SHUI_PROD_SGR" ]] && return
+  _SHUI_PROD_SGR="$(_shui_bg_color "48;5;208" "43")"$'\e[1;30m'
 }

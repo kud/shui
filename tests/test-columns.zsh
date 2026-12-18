@@ -61,6 +61,23 @@ assert_eq "no room: empty"                    "|0"                "$(_m hello 0)
 assert_eq "a base style wraps the cell and returns after each span" \
   "${D}a ${G}b${Z}${D} c${Z}|5" "$(_m 'a {success:b} c' -1 "$D")"
 
+_t_section "_shui_markup: the prod badge"
+
+_shui_markup_prod_sgr
+P=$_SHUI_PROD_SGR
+assert_eq "{prod:…} is a padded uppercase block"  "${P} PROD ${Z}|6"   "$(_m '{prod:prod}')"
+assert_eq "it sits inside a cell with text"      "x ${P} PROD ${Z}|8" "$(_m 'x {prod:prod}')"
+assert_contains "the text is bold black"           $'\e[1;30m' "$P"
+assert_contains "the background is 208"         "48;5;208" "$(FORCE_COLOR=1 zsh -fc "source '${SHUI_DIR}/shui.zsh'; _shui_markup_prod_sgr; print -r -- \$_SHUI_PROD_SGR" | cat -v)"
+_out=$(NO_COLOR=1 zsh -fc "source '${SHUI_DIR}/shui.zsh'; local -a reply; _shui_markup '{prod:prod}'; print -r -- \"\${reply[1]}|\${reply[2]}\"")
+assert_eq "NO_COLOR: [PROD]" "[PROD]|6" "$_out"
+
+_t_section "_shui_columns_line: a lone dash is blank"
+
+_cl() { local -a reply col_spec col_show=(1 2); local -i col_flex=6; _shui_columns_parse 'l:*:0,l:4:0'; col_spec=("${reply[@]}"); _shui_columns_line "$1" "" ""; print -r -- "${reply[1]}|"; }
+assert_eq "— draws nothing"           "name        |" "$(_cl $'name\t—')"
+assert_eq "other text is kept"        "name    qa  |" "$(_cl $'name\tqa')"
+
 _t_section "_shui_markup under plain"
 
 _out=$(SHUI_THEME=plain zsh -fc "source '${SHUI_DIR}/shui.zsh'; local -a reply; _shui_markup '3.8.{success:14} {bold:MAJOR}'; print -r -- \"\${reply[1]}|\${reply[2]}\"")

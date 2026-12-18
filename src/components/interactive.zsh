@@ -85,12 +85,23 @@ _shui_select() {
 # sequence nothing here uses. An escape sequence is read to its final byte, so a
 # four-byte key such as PgDn (\e[6~) never leaves a stray "~" behind to be taken
 # for the next keypress. Fails only when the terminal is gone. Sets REPLY.
+#
+# --resize=<rows cols> also wakes on a resize: REPLY=resize when the window is
+# no longer the size given (inline), or the screen redrew its frame (full
+# screen), so a list can draw itself again at the new size.
 _shui_read_key() {
   emulate -L zsh
-  local c seq
+  local c seq size=""
+  local -i watch=0
+  [[ "${1:-}" == --resize=* ]] && { watch=1; size="${1#--resize=}"; }
   if _shui_screen_active; then
-    _shui_screen_wait_key || return 1
+    _shui_screen_wait_key $watch || return 1
     c="$REPLY"
+    [[ "$c" == resize ]] && return 0
+  elif (( watch )); then
+    _shui_wait_key_resize "$size" || return 1
+    c="$REPLY"
+    [[ "$c" == resize ]] && return 0
   else
     IFS= read -rk1 c </dev/tty || return 1
   fi
@@ -124,6 +135,28 @@ _shui_read_key() {
     '[Z')                  REPLY=backtab ;;
   esac
   return 0
+}
+
+# One raw byte from the terminal, or REPLY=resize once `stty size` is no longer
+# $1. A read that gives up long before its timeout found the terminal closed: 1.
+_shui_wait_key_resize() {
+  emulate -L zsh
+  zmodload zsh/datetime 2>/dev/null
+  local c size
+  local -F started
+  while true; do
+    started=$EPOCHREALTIME
+    if IFS= read -rk1 -t 0.15 c </dev/tty; then
+      REPLY="$c"
+      return 0
+    fi
+    (( EPOCHREALTIME - started < 0.05 )) && return 1
+    { size=$(stty size </dev/tty) } 2>/dev/null
+    if [[ -n "$size" && "$size" != "$1" ]]; then
+      REPLY=resize
+      return 0
+    fi
+  done
 }
 
 # Which slice of a list to draw. A list taller than the terminal cannot be
@@ -418,14 +451,22 @@ _shui_radio() {
 _shui_multiselect() {
   emulate -L zsh
   local _shui_columns="" _shui_header="" _shui_keys="" _shui_details_name="" _shui_footer=""
-  local -i _shui_has_columns=0 _shui_has_details=0
-  local -a _shui_details _shui_spec
+  local _shui_groups_name="" _shui_bind="" _shui_detail_fn="" _shui_detail_h="" _shui_selected_name=""
+  local _shui_resume="" _shui_state="" _shui_e
+  local -i _shui_has_columns=0 _shui_has_details=0 _shui_has_keys=0 _shui_picker_on=0
+  local -a _shui_details _shui_spec _shui_groups _shui_selected_ids
 
   while (( $# )); do
     case "$1" in
       --columns=*) _shui_columns="${1#--columns=}"; _shui_has_columns=1 ;;
       --header=*)  _shui_header="${1#--header=}" ;;
-      --keys=*)    _shui_keys="${1#--keys=}" ;;
+      --keys=*)    _shui_keys="${1#--keys=}"; _shui_has_keys=1 ;;
+      --groups=*)  _shui_groups_name="${1#--groups=}"; _shui_picker_on=1 ;;
+      --bind=*)    _shui_bind="${1#--bind=}"; _shui_picker_on=1 ;;
+      --detail=*)  _shui_detail_fn="${1#--detail=}"; _shui_picker_on=1 ;;
+      --detail-height=*) _shui_detail_h="${1#--detail-height=}"; _shui_picker_on=1 ;;
+      --selected=*) _shui_selected_name="${1#--selected=}"; _shui_picker_on=1 ;;
+      --resume=*)  _shui_resume="${1#--resume=}"; _shui_picker_on=1 ;;
       --details=*) _shui_details_name="${1#--details=}"; _shui_has_details=1 ;;
       --footer=*)  _shui_footer="${1#--footer=}" ;;
       --)          shift; break ;;
@@ -440,6 +481,32 @@ _shui_multiselect() {
   fi
   if (( ! _shui_has_columns )) && [[ -n "$_shui_header$_shui_details_name$_shui_footer" ]]; then
     printf 'shui: multiselect: --header, --details and --footer need --columns\n' >&2
+    return 1
+  fi
+  if (( ! _shui_has_columns && _shui_picker_on )); then
+    printf 'shui: multiselect: --groups, --bind, --detail, --selected and --resume need --columns\n' >&2
+    return 1
+  fi
+  if [[ -n "$_shui_groups_name" ]]; then
+    _shui_multiselect_array --groups "$_shui_groups_name" $(( $# > 0 ? $# - 1 : 0 )) || return 1
+    _shui_groups=("${(@P)_shui_groups_name}")
+    for _shui_e in "${_shui_groups[@]}"; do
+      if [[ "$_shui_e" != (open|collapsed|done):* ]]; then
+        printf 'shui: multiselect: --groups: %s is not open:, collapsed: or done: and a title\n' "${(q+)_shui_e}" >&2
+        return 1
+      fi
+    done
+  fi
+  if [[ -n "$_shui_selected_name" ]]; then
+    _shui_multiselect_array --selected "$_shui_selected_name" || return 1
+    _shui_selected_ids=("${(@P)_shui_selected_name}")
+  fi
+  if [[ -n "$_shui_detail_fn" ]] && (( ! $+functions[$_shui_detail_fn] )); then
+    printf 'shui: multiselect: --detail: no function named %s\n' "${(q+)_shui_detail_fn}" >&2
+    return 1
+  fi
+  if [[ -n "$_shui_detail_h" && "$_shui_detail_h" != <1-> ]]; then
+    printf 'shui: multiselect: --detail-height: %s is not a positive number\n' "${(q+)_shui_detail_h}" >&2
     return 1
   fi
   if (( _shui_has_details )); then
@@ -473,7 +540,12 @@ _shui_multiselect() {
 
   local keys="${_shui_keys:-↑↓/jk move · space toggle · a all · enter confirm · q cancel}"
 
-  if (( ! _shui_has_columns )); then
+  if (( _shui_picker_on )); then
+    (( _shui_has_keys )) || [[ -z "$_shui_groups_name" ]] ||
+      keys="↑↓ move · space toggle · a all in group · tab more · enter confirm · q cancel"
+    _shui_picker
+    exit_code=$?
+  elif (( ! _shui_has_columns )); then
     # "label<TAB>hint", as in radio: the hint is drawn as an aligned grey column and
     # never returned, so a caller gets back only the labels it can act on.
     _shui_list_run "$keys"
@@ -483,12 +555,33 @@ _shui_multiselect() {
     exit_code=$?
   fi
 
-  if (( exit_code == 0 )); then
+  # A --bind key: the state line first, then the ticked ids.
+  if (( exit_code == 3 )); then
+    printf '%s\n' "$_shui_state"
+  fi
+  if (( exit_code == 0 || exit_code == 3 )); then
     for (( i = 1; i <= n; i++ )); do
       (( selected[$i] )) && printf '%s\n' "${options[$i]%%$'\t'*}"
     done
   fi
   return $exit_code
+}
+
+# _shui_multiselect_array <flag> <name> [<rows>]: <name> must name an array, of
+# <rows> elements when given. Reports on stderr and returns 1 otherwise.
+_shui_multiselect_array() {
+  if [[ ! "$2" =~ '^[A-Za-z_][A-Za-z0-9_]*$' ]]; then
+    printf 'shui: multiselect: %s: %s is not a variable name\n' "$1" "${(q+)2}" >&2
+    return 1
+  fi
+  if [[ "${(Pt)2}" != array* ]]; then
+    printf 'shui: multiselect: %s: %s is not an array\n' "$1" "$2" >&2
+    return 1
+  fi
+  if [[ -n "${3:-}" ]] && (( ${#${(@P)2}} != $3 )); then
+    printf 'shui: multiselect: %s: %s has %d elements for %d rows\n' "$1" "$2" ${#${(@P)2}} $3 >&2
+    return 1
+  fi
 }
 
 # The column path of multiselect: rows are "id⇥cell⇥cell…", the id is never
