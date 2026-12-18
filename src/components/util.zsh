@@ -24,6 +24,14 @@ _shui_tty_size() {
   { size=$(stty size </dev/tty) } 2>/dev/null
   reply=(${=size})
   (( ${#reply} == 2 && reply[1] > 0 && reply[2] > 0 )) || reply=(24 80)
+  # With the full screen up, a component lives in the body: its rows are the
+  # body's, measured after the frame has caught up with any resize.
+  if _shui_screen_active; then
+    local REPLY
+    _shui_screen_tick
+    _shui_screen_body_rows
+    reply[1]=$REPLY
+  fi
 }
 
 # An icon and the space that follows it, or nothing at all. An icon set may leave

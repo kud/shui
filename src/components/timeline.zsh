@@ -437,7 +437,7 @@ _shui_timeline_clear_live() {
   local REPLY
   _shui_rows_drawn $_SHUI_TIMELINE_COLS $_SHUI_TIMELINE_LIVE_WIDTH
   (( REPLY > 1 )) && printf '\e[%dA' $(( REPLY - 1 ))
-  printf '\r\e[J'
+  printf '\r'; _shui_erase_below
   _SHUI_TIMELINE_LIVE_WIDTH=0
 }
 
@@ -542,7 +542,7 @@ _shui_timeline_confirm() {
   _shui_timeline_cols
   _shui_rows_drawn $_SHUI_TIMELINE_COLS $widths
   (( REPLY > 1 )) && printf '\e[%dA' $(( REPLY - 1 ))
-  printf '\r\e[J'
+  printf '\r'; _shui_erase_below
   _SHUI_TIMELINE_LAST=gap
   case "$answer" in
     yes|no) _shui_timeline_entry answered "$question ${glyph[bold]}$answer${glyph[reset]}" ;;
