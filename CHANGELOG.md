@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.9.1] — 2026-12-18
+
+### ✨ Improvements
+
+- `shui usage` gets a restrained colour pass, by weight before hue: the name is bold in the primary colour, headings are bold in the accent, what you type (commands, flags, examples) is bold, and placeholders such as `<path>` are muted italic. Descriptions stay plain. With colour off the output is the same bytes as 1.9.0. ([a200bac](https://github.com/kud/shui/commit/a200bac18a1134dac3332ff869690ba4232e55b5))
+
+---
+
 ## [1.9.0] — 2026-12-18
 
 ### ✨ Features
