@@ -19,8 +19,12 @@ typeset -gi _SHUI_PANE_MAX=6
 #
 #   {style:text}   paints text; style is success, warning, error, info, muted
 #                  or bold. Spans do not nest.
-#   {prod:text}    the prod badge: uppercase, bold black on orange, one space
-#                  each side; [TEXT] without colour, as `shui badge prod`
+#   {prod:text}    the prod pill: bold black text on orange, rounded Nerd Font
+#                  caps either end, as `shui pill`; [text] without colour or
+#                  without a Nerd Font
+#   {pill:text}    a quiet pill, the same shape: light text on grey (240), for
+#                  every other environment; [text] in the same fallbacks
+#                  Both keep the text as written and count each cap as 1 cell.
 #   {{  }}         a literal { (anywhere) or } (inside a span; outside one a }
 #                  is always literal)
 #
@@ -37,8 +41,8 @@ _shui_markup() {
   emulate -L zsh
   setopt extended_glob
   local text="$1" base="${3:-}" plain="" name rest body REPLY
-  local -i max=${2:--1} ok
-  local -a seg_style seg_text
+  local -i max=${2:--1} ok pad
+  local -a seg_style seg_text seg_pad
 
   while [[ -n "$text" ]]; do
     if [[ "$text" != *'{'* ]]; then
@@ -52,7 +56,7 @@ _shui_markup() {
       text="${text#\{}"
       continue
     fi
-    if [[ "$text" == (#b)(success|warning|error|info|muted|bold|prod):(*) ]]; then
+    if [[ "$text" == (#b)(success|warning|error|info|muted|bold|prod|pill):(*) ]]; then
       name=$match[1] rest=$match[2] body="" ok=0
       while [[ "$rest" == *'}'* ]]; do
         body+="${rest%%\}*}"
@@ -66,31 +70,33 @@ _shui_markup() {
         break
       done
       if (( ok )); then
-        [[ -n "$plain" ]] && { seg_style+=(""); seg_text+=("$plain"); plain=""; }
-        if [[ "$name" == prod ]]; then
-          # The prod badge: a padded block, or [PROD] where there is no colour.
-          body="${(U)body}"
-          if _shui_markup_plain; then
+        [[ -n "$plain" ]] && { seg_style+=(""); seg_text+=("$plain"); seg_pad+=(0); plain=""; }
+        pad=0
+        if [[ "$name" == (prod|pill) ]]; then
+          # A pill: two caps drawn around the text, or [text] where there is
+          # no colour or no Nerd Font to draw them with.
+          if _shui_markup_plain || [[ -z "${SHUI_ICON_PL_CAP_LEFT:-}" ]]; then
             name="" body="[$body]"
           else
-            body=" $body "
+            pad=2
           fi
         fi
         seg_style+=("$name")
         seg_text+=("$body")
+        seg_pad+=($pad)
         text="$rest"
         continue
       fi
     fi
     plain+='{'
   done
-  [[ -n "$plain" ]] && { seg_style+=(""); seg_text+=("$plain"); }
+  [[ -n "$plain" ]] && { seg_style+=(""); seg_text+=("$plain"); seg_pad+=(0); }
 
   local -i i total=0 budget cut=0
   for (( i = 1; i <= ${#seg_text}; i++ )); do
     _shui_plain "${seg_text[i]}"
     seg_text[i]="$REPLY"
-    (( total += ${(m)#REPLY} ))
+    (( total += ${(m)#REPLY} + seg_pad[i] ))
   done
 
   if (( max >= 0 && total > max )); then
@@ -102,11 +108,17 @@ _shui_markup() {
         seg_text[i]=""
         continue
       fi
+      # A pill keeps both caps: it shrinks its text, or goes whole.
+      if (( seg_pad[i] && budget <= seg_pad[i] )); then
+        seg_text[i]=""
+        budget=0
+        continue
+      fi
       body="${seg_text[i]}"
-      while (( ${(m)#body} > budget )); do body="${body[1,-2]}"; done
+      while (( ${(m)#body} + seg_pad[i] > budget )); do body="${body[1,-2]}"; done
       seg_text[i]="$body"
-      (( budget -= ${(m)#body} ))
-      (( total += ${(m)#body} ))
+      (( budget -= ${(m)#body} + seg_pad[i] ))
+      (( total += ${(m)#body} + seg_pad[i] ))
     done
   fi
 
@@ -120,7 +132,12 @@ _shui_markup() {
       info)    token="$SHUI_COLOR_INFO" ;;
       muted)   token="$SHUI_COLOR_MUTED" ;;
       bold)    token="$SHUI_BOLD" ;;
-      prod)    _shui_markup_prod_sgr; token="$_SHUI_PROD_SGR" ;;
+      prod|pill)
+        _shui_markup_pill_sgr
+        out+="${SHUI_RESET}${_SHUI_PILL_SGR[${seg_style[i]}_cap]}${SHUI_ICON_PL_CAP_LEFT}"
+        out+="${_SHUI_PILL_SGR[${seg_style[i]}_fill]}${seg_text[i]}${SHUI_RESET}"
+        out+="${_SHUI_PILL_SGR[${seg_style[i]}_cap]}${SHUI_ICON_PL_CAP_RIGHT}${SHUI_RESET}${base}"
+        continue ;;
       *)       out+="${seg_text[i]}"; continue ;;
     esac
     out+="${token}${seg_text[i]}${SHUI_RESET}${base}"
@@ -418,15 +435,22 @@ _shui_list_render_columns() {
   return 0
 }
 
-# Whether {prod:…} falls back to [PROD]: no colour, or a theme with no reset
-# (plain), where the block would be left unclosed. Same rule as `shui badge prod`.
+# Whether {prod:…} and {pill:…} fall back to [text]: no colour, or a theme with
+# no reset (plain), where the fill would be left unclosed.
 _shui_markup_plain() {
   [[ -n "${NO_COLOR:-}" ]] || (( _SHUI_COLOR_DEPTH == 0 )) || [[ -z "$SHUI_RESET" ]]
 }
 
-# The prod badge's SGR, black bold on orange, worked out once per shell.
-typeset -g _SHUI_PROD_SGR=""
-_shui_markup_prod_sgr() {
-  [[ -n "$_SHUI_PROD_SGR" ]] && return
-  _SHUI_PROD_SGR="$(_shui_bg_color "48;5;208" "43")"$'\e[1;30m'
+# The pills' SGRs, worked out once per shell: <style>_cap paints a cap in the
+# fill colour, <style>_fill is the background and the text. prod is bold black
+# on orange (yellow on 16 colours); pill is light text on grey 240.
+typeset -gA _SHUI_PILL_SGR
+_shui_markup_pill_sgr() {
+  (( ${#_SHUI_PILL_SGR} )) && return
+  _SHUI_PILL_SGR=(
+    prod_cap  "$(_shui_color "38;5;208" "33")"
+    prod_fill "$(_shui_bg_color "48;5;208" "43")"$'\e[1;30m'
+    pill_cap  "$(_shui_color "38;5;240" "90")"
+    pill_fill "$(_shui_bg_color "48;5;240" "100")$(_shui_color "38;5;15" "97")"
+  )
 }

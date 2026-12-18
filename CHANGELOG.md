@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.12.1] — 2026-12-18
+
+### 🐛 Fixes
+
+- Environment cells are pills now, the shape `shui pill` draws: `{prod:prod}` is bold black on orange with rounded Nerd Font caps, and the new `{pill:staging}` is a quiet grey pill for every other environment. Text stays as written (`prod`, not `PROD`). Without colour or a Nerd Font they read `[prod]`, `[staging]`, and each cap counts as one cell, so columns stay aligned.
+
+---
+
 ## [1.12.0] — 2026-12-18
 
 ### ✨ Features

@@ -13,7 +13,7 @@ source "${0:A:h}/../../shui.zsh"
 rows=(
   $'E1\tE1\t{prod:prod}\tStripe'
   $'E2\tE2\t—\tSentry'
-  $'E3\tE3\tstaging\tAcme'
+  $'E3\tE3\t{pill:qa}\tAcme'
   $'O1\tO1\t—\tnpm'
   $'O2\tO2\t—\tFigma'
   $'D1\tD1\t—\tGitHub'
