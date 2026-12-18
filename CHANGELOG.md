@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.10.0] — 2026-12-18
+
+### ✨ Features
+
+- `shui timeline` shows the steps still to come as dimmed `○` rows under the live line, at most five with `and N more` on the fifth; they are hidden when piped or under 12 rows. ([3e0188e](https://github.com/kud/shui/commit/3e0188e22750c22f32cbcfc8a07b5c0cbe51f6d9))
+- Steps can carry an id: `--steps="id:Label|…"` declares them (bare labels still work), and `step --id=<id>` takes the entry off the plan whatever the finished label says.
+- `shui timeline plan "id:Label|…"` replaces the steps still to come when the work changes shape mid-run.
+- `shui timeline secret [--id=<id>] <label>` asks for one hidden line on the rail into `$REPLY`, with echo off so secure keyboard entry engages. It exits 1 on closed input, 2 with no terminal and 130 on Ctrl-C.
+- The contract is written up in `docs/timeline.mdx`, with a new shared fixture, `plan-changed.txt`.
+
+---
+
 ## [1.9.2] — 2026-12-18
 
 ### 🐛 Fixes
