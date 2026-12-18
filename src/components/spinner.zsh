@@ -49,10 +49,12 @@ _shui_spinner() {
 
   if [[ $exit_code -eq 0 ]]; then
     _shui_iterm_progress 1 100
-    echo -e "${SHUI_COLOR_SUCCESS}${SHUI_ICON_SUCCESS}${SHUI_RESET} ${success_msg:-${message}}"
+    _shui_icon_cell "$SHUI_COLOR_SUCCESS" "$SHUI_ICON_SUCCESS"
+    echo -e "${REPLY}${success_msg:-${message}}"
   else
     _shui_iterm_progress 2
-    echo -e "${SHUI_COLOR_ERROR}${SHUI_ICON_ERROR}${SHUI_RESET} ${fail_msg:-${message} failed}"
+    _shui_icon_cell "$SHUI_COLOR_ERROR" "$SHUI_ICON_ERROR"
+    echo -e "${REPLY}${fail_msg:-${message} failed}"
   fi
 
   _shui_iterm_progress 0

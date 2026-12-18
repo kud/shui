@@ -76,6 +76,22 @@ shui table \
   "python|3.12.0|$(shui badge warning outdated)" \
   "ruby|2.7.0|$(shui badge error EOL)"
 
+# ── Usage ─────────────────────────────────────────────────────────────────────
+
+shui subtitle "Usage"
+
+shui usage --name=tmp --summary="temporary file manager" \
+  --direct="tmp <command> [options]" \
+  --interactive="tmp|opens a picker" \
+  --command="open|open tmp folder in Finder" \
+  --command="clean|move all contents to trash" \
+  --option="-y, --yes|do not ask" \
+  --option="--dry-run|list what would be trashed, touch nothing" \
+  --group="Exit codes" --row="0|done" --row="1|nothing to clean" \
+  --example="tmp clean --dry-run|list what would be trashed" \
+  --example="tmp prune --older 14" \
+  --see="ambre tools --help"
+
 # ── Progress ──────────────────────────────────────────────────────────────────
 
 shui subtitle "Progress"

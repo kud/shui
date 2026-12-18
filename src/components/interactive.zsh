@@ -37,9 +37,8 @@ _shui_confirm() {
     hint="${SHUI_COLOR_MUTED}y${SHUI_RESET}/${SHUI_COLOR_PRIMARY}N${SHUI_RESET}"
   fi
 
-  printf '%s%s%s %s [%s] ' \
-    "$SHUI_COLOR_INFO" "$SHUI_ICON_INFO" "$SHUI_RESET" \
-    "$prompt" "$hint" >&2
+  _shui_icon_cell "$SHUI_COLOR_INFO" "$SHUI_ICON_INFO"
+  printf '%s%s [%s] ' "$REPLY" "$prompt" "$hint" >&2
 
   local response
   read -r response </dev/tty
@@ -63,7 +62,8 @@ _shui_select() {
     (( i++ ))
   done
 
-  printf '%s%s%s ' "$SHUI_COLOR_MUTED" "$SHUI_ICON_ARROW" "$SHUI_RESET" >&2
+  _shui_icon_cell "$SHUI_COLOR_MUTED" "$SHUI_ICON_ARROW"
+  printf '%s' "$REPLY" >&2
 
   local choice
   read -r choice </dev/tty
@@ -594,9 +594,9 @@ _shui_input() {
     value="${value:-$default}"
 
     if [[ -n "$validate" ]] && ! _shui_validate_value "$validate" "$value"; then
-      printf '%s%s%s Invalid input — expected %s%s%s\n' \
-        "$SHUI_COLOR_ERROR" "$SHUI_ICON_ERROR" "$SHUI_RESET" \
-        "$SHUI_COLOR_MUTED" "$validate" "$SHUI_RESET" >&2
+      _shui_icon_cell "$SHUI_COLOR_ERROR" "$SHUI_ICON_ERROR"
+      printf '%sInvalid input — expected %s%s%s\n' \
+        "$REPLY" "$SHUI_COLOR_MUTED" "$validate" "$SHUI_RESET" >&2
       continue
     fi
     break

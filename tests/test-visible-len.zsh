@@ -111,4 +111,19 @@ assert_eq "em-dash table has one width"      "1" "$(_widths_of_table 'A|B' 'x|�
 assert_eq "mixed-glyph table has one width"  "1" "$(_widths_of_table 'Variable|Value|State' 'LANG|en_GB.UTF-8|—' 'MODE|⚠ stale|ⓘ')"
 assert_eq "accented table has one width"     "1" "$(_widths_of_table 'A|B' 'café|thé')"
 
+# ---------------------------------------------------------------------------
+_t_section "outside UTF-8"
+#
+# The emoji range is two escapes that are not characters in the C locale; the
+# bracket expression built from them matched the hyphen instead, so `--flag`
+# measured 8 and anything padded against an option name came out short.
+# ---------------------------------------------------------------------------
+
+_c_len() {
+  env -i HOME="$HOME" PATH="$PATH" TERM=dumb LC_ALL=C \
+    zsh -fc "source '${SHUI_DIR}/shui.zsh'; _shui_visible_len '$1'" 2>&1
+}
+assert_eq "C locale: hyphens count once"  "6" "$(_c_len '--flag')"
+assert_eq "C locale: plain text unchanged" "5" "$(_c_len hello)"
+
 _t_results

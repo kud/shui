@@ -48,6 +48,7 @@ _shui() {
     'banner:titled banner block'
     'table:pipe-separated column table'
     'row:streaming status row'
+    'usage:command help in one consistent shape'
     # progress
     'progress:render a progress bar'
     'spinner:run a command under a spinner'
@@ -146,6 +147,20 @@ _shui() {
             '--details=[array of detail panes, one per row]:array:_parameters -g "*array*"' \
             '--footer=[function printing the footer line]:function:_functions' \
             '*:prompt and options:' ;;
+        usage)
+          _arguments \
+            '--name=[command name]:name:' \
+            '--summary=[one-line summary]:text:' \
+            '*--direct=[scriptable form]:form:' \
+            '*--interactive=[bare form, optionally form|note]:form:' \
+            '*--command=[subcommand, term|description]:row:' \
+            '*--option=[option, term|description]:row:' \
+            '*--example=[example, command|note]:example:' \
+            '*--group=[title of a section of your own]:title:' \
+            '*--row=[row of the last --group, term|description]:row:' \
+            '--see=[where to read more]:text:' \
+            '--no-help-row[leave out the -h, --help row]' \
+            '--width=[wrap descriptions at N columns]:n:' ;;
         confirm)
           _arguments \
             '--default=[default answer]:default:(y n)' \

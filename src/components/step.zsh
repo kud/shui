@@ -14,7 +14,8 @@ _shui_step() {
     next-step)
       local msg="$1"
       (( _SHUI_CURRENT_STEP++ ))
-      echo -e "${SHUI_COLOR_MUTED}[${_SHUI_CURRENT_STEP}/${_SHUI_TOTAL_STEPS}]${SHUI_RESET} ${SHUI_COLOR_INFO}${SHUI_ICON_ARROW}${SHUI_RESET} ${msg}"
+      _shui_icon_cell "$SHUI_COLOR_INFO" "$SHUI_ICON_ARROW"
+      echo -e "${SHUI_COLOR_MUTED}[${_SHUI_CURRENT_STEP}/${_SHUI_TOTAL_STEPS}]${SHUI_RESET} ${REPLY}${msg}"
       ;;
   esac
 }

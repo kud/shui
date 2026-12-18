@@ -151,6 +151,9 @@ BLOCKS
   shui banner <type> <title> [content]
   shui table [--sep=<char>] <header> [<row>…]
   shui row [--tag-width=N] [--name-width=N] <variant> <tag> <name> [<detail>]
+  shui usage --name=<cmd> [--summary=<text>] [--direct=<form>]… [--interactive=<form>[|<note>]]…
+             [--command=<term>|<desc>]… [--option=<term>|<desc>]… [--example=<cmd>[|<note>]]…
+             [--group=<Title> --row=<term>|<desc>…]… [--see=<text>] [--no-help-row] [--width=N]
 
 PROGRESS
   shui progress <current> <total> [--width=N] [--label=<text>] [--filled-char=X] [--empty-char=Y] [--inline] [--iterm=normal|success|error|warning|indeterminate|clear]
@@ -295,6 +298,24 @@ _shui_help_cmd() {
       echo "Variants: success error warning info muted"
       echo "Unlike table, rows print as they happen — for reporting item by item."
       echo "Example: shui row success added GITHUB_TOKEN \"stored in the vault\"" ;;
+    usage)
+      echo "Usage: shui usage --name=<cmd> [--summary=<text>]"
+      echo "                  [--direct=<form>]… [--interactive=<form>[|<note>]]…"
+      echo "                  [--command=<term>|<desc>]… [--option=<term>|<desc>]…"
+      echo "                  [--group=<Title> --row=<term>|<desc>…]…"
+      echo "                  [--example=<cmd>[|<note>]]… [--see=<text>]"
+      echo "                  [--no-help-row] [--width=N]"
+      echo "Prints a command's help in one shape: name, the two ways to run it, then"
+      echo "Commands, Options, your own groups, Examples and a See line, in that order."
+      echo ""
+      echo "  --direct       a scriptable form, e.g. \"tmp <command> [options]\""
+      echo "  --interactive  the bare form that opens a picker, e.g. \"tmp|opens a picker\""
+      echo "  --group        starts a section of your own; each --row after it belongs to it"
+      echo "  --no-help-row  leave out the '-h, --help' row otherwise added to Options"
+      echo "  --width        wrap descriptions at N columns instead of the terminal's"
+      echo "The first | splits a term from its description; later ones are literal."
+      echo "List flags repeat and keep their order. Empty sections are left out."
+      echo "Exits 1 without --name, or on an argument it does not know." ;;
     progress)
       echo "Usage: shui progress <current> <total> [--width=N] [--label=<text>] [--filled-char=X] [--empty-char=Y] [--inline] [--iterm=<state>]"
       echo "Adds a newline by default. Use --inline for loop-based updates."
@@ -406,6 +427,7 @@ shui() {
     banner)       _shui_banner      "$@" ;;
     table)        _shui_table       "$@" ;;
     row)          _shui_row         "$@" ;;
+    usage)        _shui_usage       "$@" ;;
     progress)     _shui_progress    "$@" ;;
     spinner)      _shui_spinner     "$@" ;;
     spinner-tick) _shui_spinner_tick "$@" ;;

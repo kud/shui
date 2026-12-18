@@ -11,10 +11,11 @@ _shui_message() {
     info)    icon="$SHUI_ICON_INFO"    color="$SHUI_COLOR_INFO"    ;;
   esac
 
+  _shui_icon_cell "$color" "$icon"
   if [[ "$type" == (error|warning) ]]; then
-    echo -e "${color}${icon}${SHUI_RESET} ${msg}" >&2
+    echo -e "${REPLY}${msg}" >&2
   else
-    echo -e "${color}${icon}${SHUI_RESET} ${msg}"
+    echo -e "${REPLY}${msg}"
   fi
 }
 
@@ -54,6 +55,7 @@ _shui_message_emit() {
   if [[ "$type" == "muted" ]]; then
     echo -e "${color}${msg}${SHUI_RESET}"
   else
-    echo -e "${color}${icon}${SHUI_RESET} ${msg}"
+    _shui_icon_cell "$color" "$icon"
+    echo -e "${REPLY}${msg}"
   fi
 }
