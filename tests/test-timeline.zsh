@@ -224,8 +224,9 @@ _tty 80 "ENTER=y zsh $_COMMAND release" "(Y/n)" "$_ETX"
 assert_eq "ctrl-c too" 130 "$_CODE"
 _tty 80 "zsh $_COMMAND release" "$_ASK" $'x \e[A\eyY'
 assert_eq "other keys, arrows and alt-y do nothing; Y answers" "$(_fixture normal)" "$_SCREEN"
-_tty 80 "ENTER=y zsh $_COMMAND release" "Release" $'y\ry\r' "(Y/n)" n
+_tty 80 "WAIT_FOR_TYPEAHEAD=1 ENTER=y zsh $_COMMAND release" "Release" $'yy\r' "(Y/n)" n
 assert_contains "keys typed before the question do not answer it" "Publish 1.4.0? no" "$_SCREEN"
+assert_eq "pre-prompt typeahead: exit" 0 "$_CODE"
 
 mkdir $_TMP/nostty
 print -r -- $'#!/bin/sh\n[ "$1" = -g ] && exit 1\nexec '"$(whence -p stty)"$' "$@"' >| $_TMP/nostty/stty
