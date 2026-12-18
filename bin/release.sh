@@ -80,6 +80,13 @@ else
   next_tag="$(svu "$bump")"
   next="${next_tag#v}"
   print -r -- "  ${current} → ${next_tag}  [${bump}]"
+
+  # release.yml refuses a tag whose version has no CHANGELOG section, and the
+  # tag is already pushed by then. Check before anything is written or tagged.
+  if ! grep -q "^## \[${next}\]" CHANGELOG.md; then
+    print -u2 "release: CHANGELOG.md has no [${next}] section. Write the entry first (k-release does), then run this again. Nothing was tagged."
+    exit 1
+  fi
 fi
 
 if $dry_run; then

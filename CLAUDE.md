@@ -133,8 +133,9 @@ bin/release.sh major   # breaking changes
 bin/release.sh --sync  # repair drift: write the current tag into both strings
 ```
 
-Each of the first three syncs the version strings, then hands off to `git lzv`
-(commit + tag + push). Add `--dry-run` to any of them to see the target first.
+Each of the first three refuses to run when `CHANGELOG.md` has no `## [<version>]`
+section (`release.yml` would fail after the tag is pushed), then syncs the version
+strings and hands off to `git lzv` (commit + tag + push). Add `--dry-run` to any of them to see the target first.
 
 **Why not `git lzv` directly.** It syncs a version into `package.json` and
 nothing else. shui has none, so it tags and stops — leaving the two places the
