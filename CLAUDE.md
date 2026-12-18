@@ -32,6 +32,7 @@ src/
     pill.zsh              # inline rounded-edge tag
     box.zsh               # bordered content block
     table.zsh             # pipe-separated column table
+    usage.zsh             # command help in one shape: name, direct/interactive forms, Commands, Options, groups, Examples, See. Plain output pinned byte for byte in tests/fixtures/usage
     progress.zsh          # inline progress bar
     spinner.zsh           # command spinner — wraps a command, exits with its exit code
     timeline.zsh          # one rail from title to ending: start, step, note, raw, confirm, end. Contract in docs/timeline.mdx, fixtures shared with @kud/ink-ui in tests/fixtures/timeline
