@@ -2,6 +2,10 @@
 
 _shui_layout() {
   local type="$1"; shift
+  local -a reply
+  case "$type" in
+    section|subtitle|subsection|spacer) _shui_positional "$@"; set -- "${reply[@]}" ;;
+  esac
 
   case "$type" in
     section)
@@ -11,7 +15,7 @@ _shui_layout() {
       echo -e "\n${SHUI_COLOR_WARNING}${SHUI_BOLD}${*}${SHUI_RESET}"
       ;;
     subsection)
-      echo -e "${SHUI_COLOR_ACCENT}${SHUI_BOLD}${SHUI_ICON_BULLET:+${SHUI_ICON_BULLET} }${*}${SHUI_RESET}"
+      echo -e - "${SHUI_COLOR_ACCENT}${SHUI_BOLD}${SHUI_ICON_BULLET:+${SHUI_ICON_BULLET} }${*}${SHUI_RESET}"
       ;;
     divider)
       local char="─" width="$_SHUI_TERMINAL_WIDTH" color="$SHUI_COLOR_MUTED"
@@ -30,6 +34,7 @@ _shui_layout() {
               muted)   color="$SHUI_COLOR_MUTED"   ;;
             esac
             shift ;;
+          --) break ;;
           *) shift ;;
         esac
       done
@@ -64,6 +69,7 @@ _shui_layout() {
               muted)   label_color="$SHUI_COLOR_MUTED"   ;;
             esac
             shift ;;
+          --) shift; [[ -z "$label" && $# -gt 0 ]] && label="$1"; break ;;
           *) [[ -z "$label" ]] && label="$1"; shift ;;
         esac
       done
@@ -87,8 +93,9 @@ _shui_layout() {
       for ((i=0; i<n; i++)); do echo; done
       ;;
     center-text)
-      local text="$1" width="${2:-$_SHUI_TERMINAL_WIDTH}"
-      if [[ "$2" == --width=* ]]; then width="${2#--width=}"; fi
+      _shui_positional "$@"
+      local text="${reply[1]}" width="${reply[2]:-$_SHUI_TERMINAL_WIDTH}"
+      if [[ "$1" != -- && "$2" == --width=* ]]; then width="${2#--width=}"; fi
       local text_len=$(_shui_visible_len "$text")
       local pad=$(( (width - text_len) / 2 ))
       [[ $pad -lt 0 ]] && pad=0

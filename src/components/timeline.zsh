@@ -79,9 +79,12 @@ _shui_timeline_start() {
   zmodload zsh/zselect zsh/system && zmodload -F zsh/files b:zf_rm || return 1
 
   local title="" hook="" arg
+  local -i literal=0
   local -a steps=()
   for arg in "$@"; do
+    (( literal )) && { title="$arg"; continue; }
     case "$arg" in
+      --)               literal=1 ;;
       --steps=*)        steps=("${(@s:|:)${arg#--steps=}}") ;;
       --on-interrupt=*) hook="${arg#--on-interrupt=}" ;;
       --*)              printf "shui timeline start: unknown option '%s'\n" "$arg" >&2; return 1 ;;
@@ -127,7 +130,9 @@ _shui_timeline_note() {
   setopt extended_glob
 
   local -A glyph
-  local -a reply lines=("${(@f)*}")
+  local -a reply lines
+  _shui_positional "$@"
+  lines=("${(@f)${reply[*]}}")
   local REPLY line indent
   while (( $#lines )) && [[ -z "${lines[1]//[[:space:]]/}" ]]; do lines[1]=(); done
   while (( $#lines )) && [[ -z "${lines[-1]//[[:space:]]/}" ]]; do lines[-1]=(); done
@@ -166,7 +171,9 @@ _shui_timeline_raw() {
   emulate -L zsh
   setopt extended_glob
   local -A glyph
-  local text="${*%%$'\n'#}"
+  local -a reply
+  _shui_positional "$@"
+  local text="${${reply[*]}%%$'\n'#}"
   [[ -n "$text" ]] || return 0
   _shui_timeline_glyphs
   _shui_timeline_gap
@@ -178,6 +185,8 @@ _shui_timeline_end() {
   emulate -L zsh
   setopt no_local_traps
 
+  local -a reply
+  _shui_positional "$@"; set -- "${reply[@]}"
   local state="${1:-}"
   if [[ "$state" != (done|stopped|skipped) || -z "${2:-}" ]]; then
     printf 'Usage: shui timeline end done|stopped|skipped <what changed>\n' >&2
@@ -385,8 +394,11 @@ _shui_timeline_confirm() {
   emulate -L zsh
 
   local question="" default=n arg
+  local -i literal=0
   for arg in "$@"; do
+    (( literal )) && { question="$arg"; continue; }
     case "$arg" in
+      --)              literal=1 ;;
       --default=[yY]*) default=y ;;
       --default=*)     default=n ;;
       --*)             printf "shui timeline confirm: unknown option '%s'\n" "$arg" >&2; return 1 ;;

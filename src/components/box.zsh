@@ -3,11 +3,14 @@
 _shui_box() {
   local title=""
   local -a content_lines=()
+  local -i literal=0
 
+  # After `--` every argument is content, however it is spelt.
   while [[ $# -gt 0 ]]; do
-    case "$1" in
-      --title=*) title="${1#--title=}"; shift ;;
-      --title)   title="$2"; shift 2 ;;
+    case "$literal$1" in
+      0--)       literal=1; shift ;;
+      0--title=*) title="${1#--title=}"; shift ;;
+      0--title)   title="$2"; shift 2 ;;
       *)
         while IFS=$'\n' read -r line; do
           content_lines+=("$line")

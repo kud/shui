@@ -234,6 +234,9 @@ ICONS
 QUIET
   SHUI_QUIET=1               suppress all output (timeline steps still run)
 
+END OF OPTIONS
+  --                         what follows is text, never a flag: shui info -- "--force is risky"
+
 COLOUR
   NO_COLOR=1                 no escapes at all; also the default when stdout is not a terminal
   FORCE_COLOR=1              colour even when piped (outranks NO_COLOR)

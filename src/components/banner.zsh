@@ -1,8 +1,10 @@
 #!/usr/bin/env zsh
 
 _shui_banner() {
-  local type="$1"; shift
-  local -a content_lines=("$@")
+  local -a reply
+  _shui_positional "$@"
+  local type="${reply[1]}"
+  local -a content_lines=("${(@)reply[2,-1]}")
 
   local color icon
   case "$type" in

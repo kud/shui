@@ -23,6 +23,7 @@ _shui_animation() {
               primary) color="$SHUI_COLOR_PRIMARY" ;;
             esac
             shift ;;
+          --) shift; (( $# )) && text="${argv[-1]}"; break ;;
           *) text="$1"; shift ;;
         esac
       done
@@ -41,6 +42,7 @@ _shui_animation() {
       while [[ $# -gt 0 ]]; do
         case "$1" in
           --steps=*) steps="${1#--steps=}"; shift ;;
+          --)        shift; (( $# )) && text="${argv[-1]}"; break ;;
           *)         text="$1";            shift ;;
         esac
       done

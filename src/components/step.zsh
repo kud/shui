@@ -5,6 +5,8 @@ _SHUI_CURRENT_STEP=0
 
 _shui_step() {
   local type="$1"; shift
+  local -a reply
+  _shui_positional "$@"; set -- "${reply[@]}"
 
   case "$type" in
     set-total-steps)

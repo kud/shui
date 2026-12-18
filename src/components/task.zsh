@@ -1,16 +1,20 @@
 #!/usr/bin/env zsh
 
 _shui_task() {
-  local type="$1" msg="$2"
+  local type="$1" msg
+  local -a reply
+  shift
+  _shui_positional "$@"
+  msg="${reply[1]}"
 
   case "$type" in
     task-start)
       _shui_icon_cell "$SHUI_COLOR_INFO" "$SHUI_ICON_ARROW"
-      echo -e "${REPLY}${msg}"
+      echo -e - "${REPLY}${msg}"
       ;;
     task-done)
       _shui_icon_cell "$SHUI_COLOR_SUCCESS" "$SHUI_ICON_SUCCESS"
-      echo -e "${REPLY}${msg}"
+      echo -e - "${REPLY}${msg}"
       ;;
     final-success)
       local width="$_SHUI_TERMINAL_WIDTH"

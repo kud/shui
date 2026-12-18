@@ -17,6 +17,7 @@
 # matching shui radio/select.
 _shui_tabs() {
   emulate -L zsh
+  [[ "$1" == -- ]] && shift
   local prompt="$1"; shift
   local -a raw=("$@")
   local n=${#raw[@]}

@@ -30,6 +30,16 @@ _shui_tty_size() {
 # a glyph empty (SHUI_ICONS=none blanks every one), and an empty glyph must not
 # keep its gutter: the label would start one column in, behind a cell that is
 # not there. Sets REPLY.
+# `--` ends a component's options: the first standalone `--` is dropped and
+# every argument after it is taken literally, so `shui info -- -h` prints "-h"
+# and `shui text -- success` prints "success". Components with an option loop
+# stop at `--` themselves; the ones that take only positional text call this.
+# Without a `--` the arguments come back unchanged. Sets reply.
+_shui_positional() {
+  local -i i=${argv[(i)--]}
+  reply=("${(@)argv[1,i-1]}" "${(@)argv[i+1,-1]}")
+}
+
 _shui_icon_cell() {
   local color="$1" icon="$2"
   REPLY="${icon:+${color}${icon}${SHUI_RESET} }"

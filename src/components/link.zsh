@@ -6,7 +6,9 @@
 # to anyone reading it. Plain text keeps the URL: "text (url)", or the URL alone
 # when the text is empty or already is the URL. FORCE_COLOR brings OSC 8 back.
 _shui_hyperlink() {
-  local text="$1" url="$2"
+  local -a reply
+  _shui_positional "$@"
+  local text="${reply[1]}" url="${reply[2]}"
   if (( _SHUI_COLOR_DEPTH == 0 )); then
     if [[ -z "$text" || "$text" == "$url" ]]; then
       printf '%s' "$url"
@@ -19,7 +21,6 @@ _shui_hyperlink() {
 }
 
 _shui_print_link() {
-  local text="$1" url="$2"
-  _shui_hyperlink "$text" "$url"
+  _shui_hyperlink "$@"
   printf '\n'
 }

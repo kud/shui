@@ -11,6 +11,7 @@ _shui_iterm_progress() {
 }
 
 _shui_progress() {
+  [[ "$1" == -- ]] && shift
   local current="$1" total="$2"
   local width=40
   local label=""
@@ -28,6 +29,7 @@ _shui_progress() {
       --inline)         inline=true;                 shift ;;
       --iterm=*)        iterm_state="${1#--iterm=}";  shift ;;
       --iterm)          iterm_state="normal";         shift ;;
+      --) break ;;
       *) shift ;;
     esac
   done

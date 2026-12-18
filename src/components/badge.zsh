@@ -1,7 +1,9 @@
 #!/usr/bin/env zsh
 
 _shui_badge() {
-  local type="$1" text="$2"
+  local -a reply
+  _shui_positional "$@"
+  local type="${reply[1]}" text="${reply[2]}"
 
   { [[ -n "${NO_COLOR:-}" ]] || (( _SHUI_COLOR_DEPTH == 0 )) } && { printf '[%s]' "$text"; return; }
 
