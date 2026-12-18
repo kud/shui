@@ -237,7 +237,16 @@ assert_eq "an error is not the person's no" "$(_fixture could-not-ask)" "$_SCREE
 _t_section "ctrl-c"
 # ---------------------------------------------------------------------------
 
-_alive() { local pid n=0; for pid in $(<$TREE); do kill -0 $pid 2>/dev/null && (( n++ )); done; print $n }
+# A zombie is gone: killed, waiting only for a parent to collect it. Where pid 1
+# reaps nothing (a container), an orphan stays one, and kill -0 still finds it.
+_alive() {
+  local pid st n=0
+  for pid in $(<$TREE); do
+    st=$(ps -o stat= -p $pid 2>/dev/null)
+    [[ -n ${st// /} && ${st// /} != Z* ]] && (( n++ ))
+  done
+  print $n
+}
 
 : >| $TREE
 _tty 80 "BUILD=slow zsh $_COMMAND release" "m    Build" ""  "m    Build" "$_ETX"
