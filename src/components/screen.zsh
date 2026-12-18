@@ -237,8 +237,19 @@ _shui_screen_wait_key() {
 # A line to print in the main buffer once the screen is left, the way fzf and
 # lazygit leave their result. With no screen up it is printed now. A subshell
 # cannot queue one for the shell that entered the screen: 1, and nothing kept.
+#
+# --clear empties the queue first, so a script can keep its receipt current as
+# it goes (`receipt --clear -- "3 done"`), and a Ctrl-C at any point leaves the
+# latest one. With no screen up, --clear alone prints nothing.
 _shui_screen_receipt() {
   local -a reply
+  if [[ "${1:-}" == --clear ]]; then
+    shift
+    _shui_screen_owner && _SHUI_SCREEN_RECEIPT=()
+    [[ "${1:-}" == -- ]] && shift
+    (( $# )) || { _shui_screen_active && ! _shui_screen_owner && return 1; return 0; }
+    set -- -- "$@"
+  fi
   _shui_positional "$@"
   if _shui_screen_owner; then
     _SHUI_SCREEN_RECEIPT+=("${reply[@]}")

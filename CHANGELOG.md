@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.13.0] — 2026-12-18
+
+### ✨ Features
+
+- `shui screen receipt --clear -- <line>…` replaces the queued receipt instead of adding to it, so a flow can keep its receipt current as it goes and a Ctrl-C at any point leaves only the latest one. With no screen up, `--clear` alone prints nothing.
+
+---
+
 ## [1.12.1] — 2026-12-18
 
 ### 🐛 Fixes

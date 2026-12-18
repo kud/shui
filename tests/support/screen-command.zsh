@@ -3,7 +3,7 @@
 # The scripts behind tests/test-screen-full.zsh, run as real processes on a
 # pseudo-terminal. Not a suite: `mise test` globs tests/*.zsh only.
 #
-#   screen-command.zsh exit|read|resize|timeline|term|radio|inline|nested
+#   screen-command.zsh exit|read|resize|timeline|term|radio|inline|nested|current
 #
 # Each one enters the full screen, queues the receipt line "receipt: kept" and
 # prints <<ready>> once it is waiting for the test.
@@ -74,6 +74,15 @@ case "$1" in
     shui screen active && print -r -- "active"
     shui screen leave
     print -r -- "after leave" ;;
+
+  # The receipt kept current with --clear: a Ctrl-C leaves the latest one only.
+  current)
+    _enter
+    shui screen receipt --clear -- "receipt: 1 of 3"
+    shui screen receipt --clear -- "receipt: 2 of 3" "receipt: next line"
+    print -r -- "<<ready>>"
+    _shui_read_key || exit 2
+    exit 0 ;;
 
   # An INT trap the caller set before entering survives, and still runs.
   nested)
