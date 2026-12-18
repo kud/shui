@@ -38,7 +38,8 @@ _t_title "test-timeline"
 
 # _tty <cols> <environment and command> [<wait for> <keys>]… — sets _RAW (every
 # byte received), _SCREEN (what is left on screen) and _CODE. A key
-# written as <now>key starts the clock _TOOK is read from.
+# written as <now>key starts the clock _TOOK is read from; one written as
+# <snap>key first keeps the screen as it is then in _SNAP.
 _tty() {
   local cols=$1 code=$2 chunk
   shift 2
@@ -48,7 +49,14 @@ _tty() {
   while (( $# )); do
     _tty_wait "$1" || _RAW+="<<timeout waiting for $1>>"
     [[ "$2" == "<now>"* ]] && _start=$EPOCHREALTIME
-    zpty -w -n _t_tl "${2#<now>}"
+    if [[ "$2" == "<snap>"* ]]; then
+      # What is on screen now, once the drawing has settled.
+      zselect -t 30
+      while zpty -r -t _t_tl chunk 2>/dev/null; do _RAW+=$chunk; done
+      _screen $cols "$_RAW"
+      _SNAP="$_SCREEN"
+    fi
+    zpty -w -n _t_tl "${${2#<now>}#<snap>}"
     shift 2
   done
   _tty_wait "<<end" || _RAW+="<<timeout>>"
@@ -149,7 +157,7 @@ for _w in 40 60 80 120; do
   _tty $_w "LC_ALL=C SHUI_ICONS=ascii zsh $_COMMAND release" "$_ASK" y
   assert_eq "ascii at $_w" "$(_fixture ascii)" "$_SCREEN"
 
-  _tty $_w "BUILD=slow zsh $_COMMAND release" "    Build" "$_ETX"
+  _tty $_w "BUILD=slow zsh $_COMMAND release" "m    Build" "$_ETX"
   assert_eq "interrupted step at $_w" "$(_fixture interrupted-step)" "${_SCREEN//^C/}"
   assert_eq "interrupted step at $_w: exit" 130 "$_CODE"
 
@@ -232,28 +240,28 @@ _t_section "ctrl-c"
 _alive() { local pid n=0; for pid in $(<$TREE); do kill -0 $pid 2>/dev/null && (( n++ )); done; print $n }
 
 : >| $TREE
-_tty 80 "BUILD=slow zsh $_COMMAND release" "    Build" ""  "    Build" "$_ETX"
+_tty 80 "BUILD=slow zsh $_COMMAND release" "m    Build" ""  "m    Build" "$_ETX"
 assert_eq "the step recorded its processes" 2 "${#${(f)$(<$TREE)}}"
 assert_eq "the step's command and its child are gone" 0 "$(_alive)"
-_tty 80 "BUILD=slow HOOK=0 zsh $_COMMAND release" "    Build" "$_ETX"
+_tty 80 "BUILD=slow HOOK=0 zsh $_COMMAND release" "m    Build" "$_ETX"
 assert_contains "no hook: a plain ending" "✗  stopped    Interrupted." "$_SCREEN"
-_tty 80 "BUILD=slow OLD_TRAP=theirs zsh $_COMMAND release" "    Build" "$_ETX"
+_tty 80 "BUILD=slow OLD_TRAP=theirs zsh $_COMMAND release" "m    Build" "$_ETX"
 assert_contains "the caller's earlier trap still runs, after the rail" \
   $'Nothing was published.\ntheirs' "$_SCREEN"
 assert_eq "and the exit is still 130" 130 "$_CODE"
 assert_not_contains "the cursor is never hidden, so never lost" $'\e[?25l' "$_RAW"
 
 : >| $TREE
-_tty 80 "zsh $_COMMAND stubborn" "    Build" "" "    Build" "$_ETX"
+_tty 80 "zsh $_COMMAND stubborn" "m    Build" "" "m    Build" "$_ETX"
 assert_eq "a command that ignores TERM is killed" 0 "$(_alive)"
 : >| $TREE
-_tty 80 "zsh $_COMMAND stubborn" "    Build" "" "    Build" "$_ETX" "interrupted" "<now>$_ETX"
+_tty 80 "zsh $_COMMAND stubborn" "m    Build" "" "m    Build" "$_ETX" "interrupted" "<now>$_ETX"
 assert_eq "a second ctrl-c does not wait for it" 1 "$(( _TOOK < 0.6 ))"
 kill -KILL $(<$TREE) 2>/dev/null
-_tty 80 "CLEANUP=3 BUILD=slow zsh $_COMMAND release" "    Build" "$_ETX" "cleaning up" "<now>$_ETX"
+_tty 80 "CLEANUP=3 BUILD=slow zsh $_COMMAND release" "m    Build" "$_ETX" "cleaning up" "<now>$_ETX"
 assert_eq "nor for the caller's own function" 1 "$(( _TOOK < 0.6 ))"
 assert_eq "it exits 130 too" 130 "$_CODE"
-_tty 80 "CLEANUP=0.3 BUILD=slow zsh $_COMMAND release" "    Build" "$_ETX"
+_tty 80 "CLEANUP=0.3 BUILD=slow zsh $_COMMAND release" "m    Build" "$_ETX"
 assert_contains "left alone, that function finishes" "✗  stopped    Nothing was published." "$_SCREEN"
 
 # At a prompt ctrl-c must stop the function that drew the timeline, not the shell.
@@ -263,6 +271,70 @@ _tty 80 "zsh -fi" "% " "PS1=ready:; source $SHUI_DIR/shui.zsh"$'\r' "ready:" \
 assert_contains "interactive: the rail closes and the code is 130" "code=130 trap=0" "$_SCREEN"
 assert_not_contains "interactive: the function stops there" "NOTREACHED" "$_SCREEN"
 assert_eq "interactive: the shell lives on" 7 "$_CODE"
+
+# ---------------------------------------------------------------------------
+_t_section "the plan, and the tail under the live line"
+# ---------------------------------------------------------------------------
+
+for _w in 80 120; do
+  _tty $_w "zsh $_COMMAND plan"
+  assert_eq "plan changed mid-run at $_w" "$(_fixture plan-changed)" "$_SCREEN"
+  assert_eq "plan changed at $_w: exit" 1 "$_CODE"
+done
+_out=$(zsh $_COMMAND plan </dev/null)
+assert_eq "plan changed, piped" "$(_fixture plan-changed)" "$_out"
+_tty 80 "BUILD=ok zsh $_COMMAND plan"
+assert_not_contains "steps matched by id leave nothing behind" "not run" "$_SCREEN"
+
+_tty 80 "zsh $_COMMAND long" "$_ASK" "<snap>n"
+assert_eq "under a question: one gap, then four rows and the rest counted" \
+  $'┌  Release 1.4.0\n│\n✓  done       Checked\n│\n◆  your turn  Go on? (y/N)\n│\n○             Build\n○             Sign\n○             Tag\n○             Publish\n○             and 2 more' "$_SNAP"
+assert_contains "the answer replaces the tail" \
+  $'◇  answered   Go on? no\n│\n-  not run    Build' "$_SCREEN"
+assert_not_contains "nothing of the tail is left" "○" "$_SCREEN"
+
+_tty 80 "CHECK_FOR=2 zsh $_COMMAND long" "running" "<snap>" "$_ASK" n
+assert_contains "under the spinner too" $'    Checked\n│\n○             Build' "$_SNAP"
+_tty 80 "CHECK_FOR=2 SHUI_ICONS=ascii LC_ALL=C zsh $_COMMAND long" "running" "<snap>" "$_ASK" n
+assert_contains "without UTF-8 a row is a dot" $'|\n.             Build' "$_SNAP"
+
+_tty 24 "zsh $_COMMAND long" "$_ASK" "<snap>n"
+assert_contains "a row is cut to one line" "○             and 2 mo…" "$_SNAP"
+_tty 80 "sh -c 'stty rows 11; exec zsh $_COMMAND long'" "$_ASK" "<snap>n"
+assert_not_contains "no tail under 12 rows" "○" "$_SNAP"
+_tty 80 "sh -c 'stty rows 12; exec zsh $_COMMAND long'" "$_ASK" "<snap>n"
+assert_contains "from 12 rows" "○" "$_SNAP"
+_out=$(zsh $_COMMAND long </dev/null)
+assert_not_contains "none in a pipe" "○" "$_out"
+
+# ---------------------------------------------------------------------------
+_t_section "a hidden answer on the rail"
+# ---------------------------------------------------------------------------
+
+_tty 80 "zsh $_COMMAND secret" "(hidden)" $'<snap>wrongone\r' "tries left" $'rightone\r'
+assert_eq "asked on the rail, the tail under it without its own step" \
+  $'┌  Replace GITHUB_TOKEN\n│\n◆  your turn  KeePass password (hidden)\n│\n○             Paste it here\n○             Test it' "$_SNAP"
+assert_eq "a wrong answer gives way to a note, the right one to the step" \
+  $'┌  Replace GITHUB_TOKEN\n│\n│             That did not open it. 2 tries left.\n│\n✓  done       Opened KeePass\n│\n-  not run    Paste it here\n-  not run    Test it\n│\n✓  done       Unlocked, 8 characters.' "$_SCREEN"
+assert_eq "secret: exit" 0 "$_CODE"
+assert_not_contains "nothing typed is echoed" "rightone" "$_RAW"
+assert_not_contains "not even a wrong one" "wrongone" "$_RAW"
+
+_tty 80 "zsh $_COMMAND secret" "(hidden)" "$_ETX"
+assert_contains "ctrl-c is no answer, interrupted" \
+  "-  no answer  KeePass password (hidden) interrupted" "${_SCREEN//^C/}"
+assert_eq "ctrl-c: exit" 130 "$_CODE"
+_tty 80 "sh -c 'stty echo; trap : INT; zsh $_COMMAND secret; stty -a'" "(hidden)" "$_ETX"
+assert_contains "and the terminal echoes again" " echo " "${_SCREEN##*Nothing changed.}"
+_tty 80 "zsh $_COMMAND secret" "(hidden)" $'\x04'
+assert_contains "closed input is no answer too" \
+  "-  no answer  KeePass password (hidden) no input" "$_SCREEN"
+assert_eq "closed input: exit" 1 "$_CODE"
+_out=$(zsh $_COMMAND secret </dev/null); _code=$?
+assert_eq "piped: nothing is asked" 2 $_code
+assert_not_contains "piped: no question drawn" "your turn" "$_out"
+_tty 80 "PATH=$_TMP/nostty:\$PATH zsh $_COMMAND secret"
+assert_contains "an error says so" "-  no answer  KeePass password (hidden) could not ask" "$_SCREEN"
 
 # ---------------------------------------------------------------------------
 _t_section "a window resized under the live line"
@@ -343,11 +415,28 @@ assert_eq "announced steps that never ran are listed, once each" \
   $'│\n-  not run    B\n-  not run    A\n│\n✓  done       Ok' "$_out"
 shui timeline end done Ok >/dev/null
 
+shui timeline start T --steps='a:Do A|Step 2: do B|b:Do C' >/dev/null
+shui timeline step 'Did A' --id=a -- true >/dev/null
+assert_eq "a step takes its entry by id" "Step 2: do B|Do C" "${(j:|:)_SHUI_TIMELINE_PENDING}"
+assert_eq "a label with a space before its colon is bare" "Step 2: do B|b" "${(j:|:)_SHUI_TIMELINE_PENDING_IDS}"
+shui timeline step 'Step 2: do B' -- true >/dev/null
+assert_eq "without --id, by label, as before" "Do C" "${(j:|:)_SHUI_TIMELINE_PENDING}"
+shui timeline plan 'c:Do D|Do E'
+assert_eq "plan replaces what is still to come" "Do D|Do E" "${(j:|:)_SHUI_TIMELINE_PENDING}"
+shui timeline step 'Did E' --id='Do E' -- true >/dev/null
+_out=$(shui timeline end done Ok)
+assert_eq "and end lists the new plan's labels" $'│\n-  not run    Do D\n│\n✓  done       Ok' "$_out"
+shui timeline end done Ok >/dev/null
+shui timeline start T --steps='a:A' >/dev/null
+shui timeline plan ''
+assert_eq "an empty plan clears it" 0 ${#_SHUI_TIMELINE_PENDING}
+shui timeline end done Ok >/dev/null
+
 # ---------------------------------------------------------------------------
 _t_section "state"
 # ---------------------------------------------------------------------------
 
-for _sub in step note raw confirm end; do
+for _sub in step plan note raw confirm secret end; do
   _out=$(shui timeline $_sub x -- true 2>&1); _code=$?
   assert_eq "$_sub with no timeline open: exit 1" 1 $_code
   assert_contains "$_sub with no timeline open says so" "no timeline is open" "$_out"
@@ -384,8 +473,8 @@ assert_eq "none after it, interrupted or not" 0 $#_left
 _t_section "quiet"
 # ---------------------------------------------------------------------------
 
-_out=$(SHUI_QUIET=1; shui timeline start T; shui timeline step X -- zsh -c 'print ran >'$_TMP'/ran; exit 5'; print $?; shui timeline confirm Q; print $?)
-assert_eq "steps run and keep their code; a question is not a yes" $'5\n2' "$_out"
+_out=$(SHUI_QUIET=1; shui timeline start T; shui timeline step X -- zsh -c 'print ran >'$_TMP'/ran; exit 5'; print $?; shui timeline confirm Q; print $?; shui timeline plan "a:A"; print $?; shui timeline secret S; print $?)
+assert_eq "steps run and keep their code; a question is not a yes" $'5\n2\n0\n2' "$_out"
 assert_eq "the command really ran" ran "$(<$_TMP/ran)"
 
 # ---------------------------------------------------------------------------

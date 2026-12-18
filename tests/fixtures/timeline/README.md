@@ -2,7 +2,7 @@
 
 The expected output of the [timeline contract](../../../docs/timeline.mdx). shui and [kud/ink-ui](https://github.com/kud/ink-ui) both test against these files. Change one here first, then in both kits.
 
-Each file is the **final screen**: what is left once the command has exited, without colour, with trailing spaces trimmed and one newline at the end. The live line and its spinner are never in a fixture.
+Each file is the **final screen**: what is left once the command has exited, without colour, with trailing spaces trimmed and one newline at the end. The live line and its spinner are never in a fixture. The rows still to come under the live line are live too, so they are pinned by the tests rather than by a fixture.
 
 Unless the table says otherwise: title `Release 1.4.0`, announced steps `Check`, `Build`, `Publish`, the question `Publish 1.4.0?` between `Build` and `Publish`, Enter means no, 80 columns, a terminal, Unicode glyphs.
 
@@ -19,6 +19,7 @@ Unless the table says otherwise: title `Release 1.4.0`, announced steps `Check`,
 | `piped.txt`                | output is not a terminal, so nothing is asked                                                                                  | skipped, `Nothing was published. Re-run with --yes.` | 0    |
 | `notes.txt`                | 40 columns. Title `Commit`, one announced step `Commit`. The note below, then raw output, then `Commit` is done with `1a2b3c4` | done, `1 commit created.`                            | 0    |
 | `notes-aligned.txt`        | the same in 54 columns, the narrowest width where a note lines up with the steps                                               | the same                                             | 0    |
+| `plan-changed.txt`         | Steps announced as `check:Run the tests`, `build:Build it`, `publish:Publish it`. `Ran the tests` (id `check`) is done with `212 tests`, then the plan becomes `build:Build it`, `sign:Sign it`, `publish:Publish it`, and `Built it` (id `build`) fails with `src/index.ts: missing export` | stopped, `Nothing was published.`                    | 1    |
 
 The note in both has four lines, the second one empty:
 

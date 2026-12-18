@@ -3,7 +3,7 @@
 # The commands behind tests/fixtures/timeline, run as real processes by
 # tests/test-timeline.zsh. Not a suite: `mise test` globs tests/*.zsh only.
 #
-#   timeline-command.zsh release|commit|signing|stubborn
+#   timeline-command.zsh release|commit|signing|stubborn|plan|secret|long
 #
 # CHECK=fail        the Check step fails, and gives its reason in one line
 # BUILD=fail|slow   how the Build step behaves
@@ -85,5 +85,36 @@ case "$1" in
   stubborn)
     shui timeline start 'Release 1.4.0' --steps='Build'
     shui timeline step Build -- stubborn
+    ;;
+  plan)
+    shui timeline start 'Release 1.4.0' --steps='check:Run the tests|build:Build it|publish:Publish it'
+    shui timeline step 'Ran the tests' --id=check --detail -- check
+    shui timeline plan 'build:Build it|sign:Sign it|publish:Publish it'
+    BUILD=${BUILD:-fail} shui timeline step 'Built it' --id=build --detail -- build ||
+      { shui timeline end stopped 'Nothing was published.'; exit 1 }
+    shui timeline step 'Signed it' --id=sign -- true
+    shui timeline step 'Published it' --id=publish -- true
+    shui timeline end done '1.4.0 is published.'
+    ;;
+  long)
+    # More than five steps to come, for the tail's last row.
+    shui timeline start 'Release 1.4.0' \
+      --steps='check:Check|build:Build|sign:Sign|tag:Tag|publish:Publish|notes:Write the notes|post:Post'
+    shui timeline step Checked --id=check -- sleep ${CHECK_FOR:-1}
+    shui timeline confirm 'Go on?' || { shui timeline end skipped 'Nothing was published.'; exit 0 }
+    shui timeline end done 'Gone on.'
+    ;;
+  secret)
+    shui timeline start 'Replace GITHUB_TOKEN' --steps='keepass:Open KeePass|paste:Paste it here|test:Test it'
+    for try in 1 2 3; do
+      shui timeline secret --id=keepass 'KeePass password (hidden)'
+      code=$?
+      (( code )) && { shui timeline end skipped 'Nothing changed.'; exit $code }
+      [[ "$REPLY" == rightone ]] && break
+      shui timeline note "That did not open it. $(( 3 - try )) tries left."
+    done
+    [[ "$REPLY" == rightone ]] || { shui timeline end stopped 'Nothing changed.'; exit 1 }
+    shui timeline step 'Opened KeePass' --id=keepass -- true
+    shui timeline end done "Unlocked, ${#REPLY} characters."
     ;;
 esac
