@@ -42,11 +42,14 @@ src/
     tabs.zsh              # live horizontal tab bar — ←/→/1-9 move, enter confirms
     interactive.zsh       # confirm, select, radio, multiselect, input (--validate=email|url|number|<regex>), password (hidden, sudo-style so secure keyboard entry engages; --mask for stars)
     columns.zsh           # multiselect --columns: cell markup, column fitting, detail pane and footer renderer
+    picker.zsh            # multiselect --groups/--bind/--detail/--selected/--resume: grouped picker, pinned pane, state hand-back; pty-tested in tests/test-picker.zsh
 assets/                   # SVG screenshots embedded in README
 completions/
   _shui                   # zsh completion — kept in parity with the dispatcher by tests/test-completion.zsh
 scripts/
   demo.zsh                # visual showcase of all components (--interactive for form fields)
+examples/
+  picker.zsh              # the grouped picker on invented data, full screen (--inline for inline); `mise run demo:picker`
   sync-icons.zsh          # regenerate src/icons/*.zsh from @kud/glyphs
 ```
 

@@ -62,7 +62,7 @@ _shui_screen() {
 # output stays inline; a receipt line is printed at once.
 
 typeset -gi _SHUI_SCREEN_ON=0 _SHUI_SCREEN_LEVEL=0 _SHUI_SCREEN_FD=-1
-typeset -gi _SHUI_SCREEN_ROWS=0 _SHUI_SCREEN_COLS=0
+typeset -gi _SHUI_SCREEN_ROWS=0 _SHUI_SCREEN_COLS=0 _SHUI_SCREEN_RESIZED=0
 typeset -g _SHUI_SCREEN_TITLE="" _SHUI_SCREEN_RIGHT="" _SHUI_SCREEN_FOOTER=""
 typeset -ga _SHUI_SCREEN_RECEIPT=()
 typeset -gA _SHUI_SCREEN_OLD_FUNCTION=() _SHUI_SCREEN_OLD_TRAP=()
@@ -203,6 +203,7 @@ _shui_screen_tick() {
   _shui_screen_real_size
   (( reply[1] == _SHUI_SCREEN_ROWS && reply[2] == _SHUI_SCREEN_COLS )) && return 0
   _SHUI_SCREEN_ROWS=$reply[1] _SHUI_SCREEN_COLS=$reply[2]
+  _SHUI_SCREEN_RESIZED=1
   printf '\e7' >&$_SHUI_SCREEN_FD
   _shui_screen_draw
   printf '\e8' >&$_SHUI_SCREEN_FD
@@ -210,7 +211,8 @@ _shui_screen_tick() {
 
 # One raw byte from the terminal, the frame redrawn on every tenth of a second
 # spent waiting. A read that gives up long before its timeout found the terminal
-# closed: 1, as a plain `read` would. Sets REPLY.
+# closed: 1, as a plain `read` would. Sets REPLY. With $1 set to 1, a redraw
+# of the frame ends the wait too, with REPLY=resize.
 _shui_screen_wait_key() {
   emulate -L zsh
   zmodload zsh/datetime 2>/dev/null
@@ -223,7 +225,12 @@ _shui_screen_wait_key() {
       return 0
     fi
     (( EPOCHREALTIME - started < 0.05 )) && return 1
+    _SHUI_SCREEN_RESIZED=0
     _shui_screen_tick
+    if (( ${1:-0} && _SHUI_SCREEN_RESIZED )); then
+      REPLY=resize
+      return 0
+    fi
   done
 }
 
