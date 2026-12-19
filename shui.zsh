@@ -323,6 +323,19 @@ _shui_help_cmd() {
       echo "Variants: success error warning info muted"
       echo "Unlike table, rows print as they happen — for reporting item by item."
       echo "Example: shui row success added GITHUB_TOKEN \"stored in the vault\"" ;;
+    headline)
+      echo "Usage: shui headline [--live] [--frame=N] [--pill=variant:text]… <state> <name> [note] [-- cmd…]"
+      echo "A record's status line: glyph, bold name, pills, muted note."
+      echo "States: done failed skipped pending asking opening running"
+      echo "--live redraws in place with no newline; --clear wipes the line."
+      echo "With -- cmd, the glyph turns on stderr while cmd runs, then the line clears." ;;
+    lead)
+      echo "Usage: shui lead [--indent=N] [--tag=source] [--hint=text] <text>"
+      echo "The one fact that changes what to do: an arrow, the text, a muted hint." ;;
+    fields)
+      echo "Usage: shui fields [--indent=N] [--label-max=N] [--value-max=N] [--unset=label] <row>…"
+      echo "Label, value and source tag in aligned columns. Row: label<TAB>value[<TAB>tag]."
+      echo "An empty row starts a group; rows with no value fold into one \"not set\" line." ;;
     usage)
       echo "Usage: shui usage --name=<cmd> [--summary=<text>]"
       echo "                  [--direct=<form>]… [--interactive=<form>[|<note>]]…"
@@ -468,6 +481,9 @@ shui() {
     banner)       _shui_banner      "$@" ;;
     table)        _shui_table       "$@" ;;
     row)          _shui_row         "$@" ;;
+    headline)     _shui_headline    "$@" ;;
+    lead)         _shui_lead        "$@" ;;
+    fields)       _shui_fields      "$@" ;;
     usage)        _shui_usage       "$@" ;;
     progress)     _shui_progress    "$@" ;;
     spinner)      _shui_spinner     "$@" ;;
