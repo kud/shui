@@ -80,6 +80,7 @@ _shui() {
     'restore-cursor:restore cursor position'
     'move-cursor:move cursor to row/col'
     'clear-line:clear the current line'
+    'clear-below:clear from the cursor down'
     'cleanup:restore terminal state'
     # links / util
     'hyperlink:OSC-8 hyperlink'

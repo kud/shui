@@ -339,6 +339,7 @@ assert_eq "show-cursor emits correct escape"    $'\033[?25h' "$(_shui_cursor sho
 assert_eq "save-cursor emits correct escape"    $'\033[s'    "$(_shui_cursor save-cursor)"
 assert_eq "restore-cursor emits correct escape" $'\033[u'    "$(_shui_cursor restore-cursor)"
 assert_eq "clear-line emits CR + erase"         $'\r\033[K'  "$(_shui_cursor clear-line)"
+assert_eq "clear-below with no screen erases down" $'\e[J'  "$(_shui_cursor clear-below)"
 
 _out=$(_shui_cursor move-cursor 5 10)
 assert_eq "move-cursor emits correct CSI sequence" $'\033[5;10H' "$_out"
