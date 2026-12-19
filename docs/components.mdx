@@ -145,6 +145,29 @@ shui timer-end "Plugin index update"
 ⏱ Plugin index update · 2s
 ```
 
+## ⌨️ Cursor
+
+Moves and erases for a line you redraw in place. Use them instead of raw escape
+codes, so a full screen's bars stay where they are.
+
+| Verb                  | Does                                                    |
+| --------------------- | ------------------------------------------------------- |
+| `shui clear-line`     | Back to the start of the line, then erase it            |
+| `shui clear-below`    | Erase from the cursor down; with `shui screen enter` up, only to the bottom of the body, never through the footer |
+| `shui hide-cursor`    | Hide the cursor while a line turns                      |
+| `shui show-cursor`    | Show it again                                           |
+| `shui save-cursor`    | Remember where the cursor is                            |
+| `shui restore-cursor` | Go back there                                           |
+| `shui move-cursor R C`| Go to row R, column C                                   |
+| `shui cleanup`        | Show the cursor and reset colours, for a trap           |
+
+```zsh
+printf '%s' "Working…"
+long_task
+shui clear-line
+print "Done"
+```
+
 ## 🏷️ Badge
 
 Solid background inline label. Writes to stdout **without a newline** — use

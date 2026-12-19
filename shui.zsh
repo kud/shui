@@ -207,6 +207,7 @@ CURSOR
   shui restore-cursor
   shui move-cursor <row> <col>
   shui clear-line
+  shui clear-below
   shui cleanup
 
 LINK
@@ -495,7 +496,7 @@ shui() {
     timeline)     _shui_timeline    "$@" ;;
     loader)                                          _shui_loader    "$@" ;;
     typewriter|fade-in)                              _shui_animation "$_shui_cmd" "$@" ;;
-    hide-cursor|show-cursor|save-cursor|restore-cursor|move-cursor|clear-line|cleanup) _shui_cursor "$_shui_cmd" "$@" ;;
+    hide-cursor|show-cursor|save-cursor|restore-cursor|move-cursor|clear-line|clear-below|cleanup) _shui_cursor "$_shui_cmd" "$@" ;;
     hyperlink)   _shui_hyperlink  "$@" ;;
     print-link)  _shui_print_link "$@" ;;
     terminal-size) _shui_util "terminal-size" ;;

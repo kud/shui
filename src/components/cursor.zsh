@@ -13,6 +13,8 @@ _shui_cursor() {
       printf '\033[%d;%dH' "$row" "$col"
       ;;
     clear-line)     printf '\r\033[K'  ;;
+    # Down to the bottom; with the full screen up, only to the body, never through its footer.
+    clear-below)    _shui_erase_below ;;
     cleanup)
       printf '\033[?25h'
       printf '%s' "$SHUI_RESET"
