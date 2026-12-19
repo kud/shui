@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.16.0] — 2026-12-19
+
+### 🎨 Design
+
+- Pills follow the CLI design system pill spec (v0.1.0). `primary` and `major` move from yellow to orange, the quiet grey pill moves to 8, and the text on dark pills is bright white. The variants are success, error, warning, info, accent, muted and group; the old names stay as aliases and a raw 0-255 fill still works. Colours come from `SHUI_PILL_FILL` and `SHUI_PILL_INK` in the default theme. `tests/test-spec.zsh` checks plain output byte for byte and styled output cell by cell against vendored spec cases, and `scripts/sync-spec.zsh` refreshes them from a spec tag.
+
+---
+
 ## [1.15.0] — 2026-12-19
 
 ### ✨ Features
