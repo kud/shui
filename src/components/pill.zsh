@@ -1,38 +1,39 @@
 #!/usr/bin/env zsh
 
+# shui pill VARIANT TEXT — a rounded label, as the CLI design system's pill
+# spec (tests/spec/pill). Variants are the spec's roles: success, error,
+# warning, info, accent, muted, group; fills and inks come from the theme's
+# SHUI_PILL_FILL / SHUI_PILL_INK. Older names stay as aliases. A number 0–255
+# is a raw fill, outside the spec.
 _shui_pill() {
   local -a reply
   _shui_positional "$@"
   local type="${reply[1]}" text="${reply[2]}"
 
   { [[ -n "${NO_COLOR:-}" ]] || (( _SHUI_COLOR_DEPTH == 0 )) } && { printf '[%s]' "$text"; return; }
-  [[ -z "${SHUI_ICON_PL_CAP_LEFT:-}" ]]  && { printf '[%s]' "$text"; return; }
 
-  local color_code text_color=15
-
+  local variant fill ink
   case "$type" in
-    success)           color_code=46;  text_color=0  ;;
-    error|danger|critical) color_code=196; text_color=15 ;;
-    warning)           color_code=208; text_color=0  ;;
-    info)              color_code=39;  text_color=15 ;;
-    primary|major)     color_code=226; text_color=0  ;;
-    accent|minor)      color_code=33;  text_color=15 ;;
-    muted|default|patch) color_code=240; text_color=15 ;;
-    done)              color_code=46;  text_color=0  ;;
-    white|light)       color_code=255; text_color=0  ;;
-    *)
-      if [[ "$type" =~ ^[0-9]+$ ]] && (( type >= 0 && type <= 255 )); then
-        color_code=$type
-      else
-        color_code=240
-      fi
-      ;;
+    success|done)           variant=success ;;
+    error|danger|critical)  variant=error ;;
+    warning)                variant=warning ;;
+    info|minor)             variant=info ;;
+    accent|primary|major)   variant=accent ;;
+    group)                  variant=group ;;
+    muted|default|patch)    variant=muted ;;
+    white|light)            fill=255 ink=0 ;;
+    <0-255>)                fill=$type ink=15 ;;
+    *)                      variant=muted ;;
   esac
+  if [[ -n "$variant" ]]; then
+    fill=${SHUI_PILL_FILL[$variant]:-240} ink=${SHUI_PILL_INK[$variant]:-15}
+  fi
 
-  local reset=$'\e[0m'
-  local bg=$'\e[48;5;'${color_code}'m'
-  local fg=$'\e[38;5;'${color_code}'m'
-  local text_fg=$'\e[38;5;'${text_color}'m'
+  local reset=$'\e[0m' fg=$'\e[38;5;'${fill}'m'
 
+  # No caps in this glyph set: the word in brackets, painted in the fill.
+  [[ -z "${SHUI_ICON_PL_CAP_LEFT:-}" ]] && { printf '%s' "${fg}[${text}]${reset}"; return; }
+
+  local bg=$'\e[48;5;'${fill}'m' text_fg=$'\e[38;5;'${ink}'m'
   printf '%s' "${reset}${fg}${SHUI_ICON_PL_CAP_LEFT}${bg}${text_fg}${text}${reset}${fg}${SHUI_ICON_PL_CAP_RIGHT}${reset}"
 }
