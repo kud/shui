@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.15.0] — 2026-12-19
+
+### ✨ Features
+
+- `shui clear-below` erases from the cursor down, for a block you redraw in place. With the full screen up it stops at the bottom of the body, so the footer bar survives, which a raw `\e[J` does not. The components page gains a Cursor section listing every cursor verb.
+
+---
+
 ## [1.14.0] — 2026-12-19
 
 ### ✨ Features
