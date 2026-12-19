@@ -33,6 +33,16 @@ SHUI_COLOR_WHITE=$(_shui_color     "38;5;15"  "0;37")
 SHUI_COLOR_MAGENTA=$(_shui_color   "38;5;201" "0;35")
 SHUI_COLOR_BOLD_WHITE=$(_shui_sgr "1;37")
 
+# Pill fills and inks as ANSI 256 indices, from the CLI design system tokens
+# (tests/spec, checked by tests/test-spec.zsh). The spec chooses the ink per
+# variant, so nothing is measured at render time.
+typeset -gA SHUI_PILL_FILL=(
+  success 79  error 203  warning 214  info 117  accent 208  muted 8   group 176
+)
+typeset -gA SHUI_PILL_INK=(
+  success 0   error 15   warning 0    info 0    accent 0    muted 15  group 15
+)
+
 SHUI_BG_SUCCESS=$(_shui_bg_color  "42"        "42")
 SHUI_BG_WARNING=$(_shui_bg_color  "43"        "43")
 SHUI_BG_ERROR=$(_shui_bg_color    "41"        "41")
