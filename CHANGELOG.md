@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.14.0] — 2026-12-19
+
+### ✨ Features
+
+- A record card in three new components. `shui headline` draws a status line (glyph, bold name, pills, muted note); with `-- cmd` its glyph slot turns while the command runs and the line clears after, the command's stdout left untouched. `shui lead` draws the one fact that changes what to do, with an arrow, a source tag and a hint. `shui fields` draws label, value and source tag in aligned columns: the tag column is capped so one long value moves only its own tag, values wrap on a terminal, the tag drops below on a narrow one, and unset fields fold into one `not set` line. All three read the same with no colour or in ASCII. `mise run demo:card` shows them on invented data.
+
+---
+
 ## [1.13.0] — 2026-12-18
 
 ### ✨ Features

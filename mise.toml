@@ -13,3 +13,7 @@ run = "zsh scripts/demo.zsh"
 [tasks."demo:picker"]
 description = "Try the grouped multiselect picker on invented data (full screen)"
 run = "zsh examples/picker.zsh"
+
+[tasks."demo:card"]
+description = "The record card on invented data"
+run = "zsh examples/card.zsh"

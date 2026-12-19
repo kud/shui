@@ -48,6 +48,9 @@ _shui() {
     'banner:titled banner block'
     'table:pipe-separated column table'
     'row:streaming status row'
+    'headline:status line with glyph, name and pills'
+    'lead:arrowed key fact with tag and hint'
+    'fields:label, value and source tag columns'
     'usage:command help in one consistent shape'
     # progress
     'progress:render a progress bar'
