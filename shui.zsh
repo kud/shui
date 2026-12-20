@@ -18,6 +18,7 @@ typeset -g _SHUI_LOADED=1
 zmodload zsh/datetime
 
 source "${SHUI_DIR}/src/tokens/colors.zsh"
+source "${SHUI_DIR}/src/tokens/spec.zsh"
 source "${SHUI_DIR}/src/tokens/contract.zsh"
 
 _SHUI_ICONS="${SHUI_ICONS:-nerd}"
@@ -106,7 +107,7 @@ _shui_theme_cmd() {
 
 _shui_help() {
   echo
-  echo -e "${SHUI_BOLD}${SHUI_COLOR_PRIMARY}shui · 水  —  Shell UI for Zsh${SHUI_RESET}"
+  echo -e "${SHUI_BOLD}${SHUI_COLOR_ACCENT}shui · 水  —  Shell UI for Zsh${SHUI_RESET}"
   echo
   cat <<'HELP'
 USAGE

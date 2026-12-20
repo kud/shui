@@ -13,18 +13,25 @@ _shui_badge() {
   # A theme with no colour (plain) has no reset: prod would be left unclosed.
   [[ "$type" == prod && -z "$SHUI_RESET" ]] && { printf '[%s]' "$text"; return; }
 
-  local bg fg
+  # Fills are the spec's roles and inks the pill spec's choice per variant
+  # (SHUI_PILL_INK), so a badge and a pill of one variant read alike.
+  local bg fg variant
 
   case "$type" in
-    success) bg="$SHUI_BG_SUCCESS"; fg="\033[38;5;0m"  ;;
-    error)   bg="$SHUI_BG_ERROR";   fg="\033[38;5;15m" ;;
-    warning) bg="$SHUI_BG_WARNING"; fg="\033[38;5;0m"  ;;
-    info)    bg="$SHUI_BG_INFO";    fg="\033[38;5;15m" ;;
-    primary) bg="$SHUI_BG_PRIMARY"; fg="\033[38;5;0m"  ;;
-    muted)   bg="$SHUI_BG_MUTED";   fg="\033[38;5;15m" ;;
-    prod)    bg=$(_shui_bg_color "48;5;208" "43"); fg="\033[1;30m" ;;
-    *)       bg="$SHUI_BG_MUTED";   fg="\033[38;5;15m" ;;
+    success)        variant=success ;;
+    error)          variant=error ;;
+    warning)        variant=warning ;;
+    info)           variant=info ;;
+    accent|primary) variant=accent ;;
+    group)          variant=group ;;
+    prod)           bg="$SHUI_BG_ACCENT"; fg="\033[1;30m" ;;
+    *)              variant=muted ;;
   esac
+  if [[ -n "$variant" ]]; then
+    local fill="SHUI_BG_${(U)variant}"
+    bg=${(P)fill}
+    (( ${SHUI_PILL_INK[$variant]:-15} == 0 )) && fg=$SHUI_INK_BLACK || fg=$SHUI_INK_WHITE
+  fi
 
   printf "${bg}${fg} %s ${SHUI_RESET}" "$text"
 }

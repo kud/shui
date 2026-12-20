@@ -33,9 +33,9 @@ _shui_confirm() {
 
   local hint
   if [[ "$default" == "y" ]]; then
-    hint="${SHUI_COLOR_PRIMARY}Y${SHUI_RESET}/${SHUI_COLOR_MUTED}n${SHUI_RESET}"
+    hint="${SHUI_COLOR_ACCENT}Y${SHUI_RESET}/${SHUI_COLOR_MUTED}n${SHUI_RESET}"
   else
-    hint="${SHUI_COLOR_MUTED}y${SHUI_RESET}/${SHUI_COLOR_PRIMARY}N${SHUI_RESET}"
+    hint="${SHUI_COLOR_MUTED}y${SHUI_RESET}/${SHUI_COLOR_ACCENT}N${SHUI_RESET}"
   fi
 
   _shui_icon_cell "$SHUI_COLOR_INFO" "$SHUI_ICON_INFO"
@@ -277,8 +277,8 @@ _shui_list_render() {
     if [[ "$mode" == radio ]]; then
       if (( i == cursor )); then
         printf '  %s%s%s %s%s%s%*s' \
-          "$SHUI_COLOR_PRIMARY" "$pointer" "$SHUI_RESET" \
-          "$SHUI_COLOR_PRIMARY" "$label" "$SHUI_RESET" \
+          "$SHUI_COLOR_ACCENT" "$pointer" "$SHUI_RESET" \
+          "$SHUI_COLOR_ACCENT" "$label" "$SHUI_RESET" \
           "$pad" ""
       else
         printf '  %s %s%*s' \
@@ -294,7 +294,7 @@ _shui_list_render() {
       # 256-colour code, and the pointer already says which row this is.
       if (( i == cursor )); then
         printf '  %s%s%s %s %s%s%s%*s' \
-          "$SHUI_COLOR_PRIMARY" "$pointer" "$SHUI_RESET" \
+          "$SHUI_COLOR_ACCENT" "$pointer" "$SHUI_RESET" \
           "$check" "$SHUI_BOLD" "$label" "$SHUI_RESET" "$pad" ""
       else
         printf '  %s %s %s%*s' "$blank" "$check" "$label" "$pad" ""

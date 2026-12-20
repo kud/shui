@@ -96,3 +96,10 @@ _shui_rows_drawn() {
   done
   REPLY=$rows
 }
+
+# Whether to animate, by the CLI design system's motion policy: NO_MOTION or
+# REDUCE_MOTION set means no frames, only the final one. (Kept to the two
+# variables: shui already draws frames to a pipe, and that is its own change.)
+_shui_motion() {
+  [[ -z "${NO_MOTION:-}" && -z "${REDUCE_MOTION:-}" ]]
+}

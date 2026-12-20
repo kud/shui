@@ -83,6 +83,7 @@ for _theme in default minimal plain; do
   _contract_ok=$(
     SHUI_DIR="${SHUI_DIR}" zsh -c "
       source \"\${SHUI_DIR}/src/tokens/colors.zsh\"
+      source \"\${SHUI_DIR}/src/tokens/spec.zsh\"
       source \"\${SHUI_DIR}/src/tokens/contract.zsh\"
       source \"\${SHUI_DIR}/src/icons/none.zsh\"
       source \"\${SHUI_DIR}/src/themes/${_theme}.zsh\"

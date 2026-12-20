@@ -333,7 +333,7 @@ _shui_picker_render() {
         (( i == pk_cur )) && flexbase="$SHUI_BOLD"
         _shui_columns_line "${col_rows[k]}" "$base" "$flexbase"
         if (( i == pk_cur )); then
-          printf '\033[2K\r  %s%s%s %s %s\n' "$SHUI_COLOR_PRIMARY" "$pointer" "$SHUI_RESET" "$check" "${reply[1]}"
+          printf '\033[2K\r  %s%s%s %s %s\n' "$SHUI_COLOR_ACCENT" "$pointer" "$SHUI_RESET" "$check" "${reply[1]}"
         else
           printf '\033[2K\r  %s %s %s\n' "$blank" "$check" "${reply[1]}"
         fi
@@ -370,7 +370,7 @@ _shui_picker_render() {
           hint=""
         fi
         if (( i == pk_cur )); then
-          printf '\033[2K\r  %s%s%s %s%s\n' "$SHUI_COLOR_PRIMARY" "$pointer" "$SHUI_RESET" "$cell" "$hint"
+          printf '\033[2K\r  %s%s%s %s%s\n' "$SHUI_COLOR_ACCENT" "$pointer" "$SHUI_RESET" "$cell" "$hint"
         else
           printf '\033[2K\r  %s %s%s\n' "$blank" "$cell" "$hint"
         fi

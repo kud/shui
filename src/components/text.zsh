@@ -13,7 +13,7 @@ _shui_text() {
     italic)    echo -e - "${SHUI_ITALIC}${*}${SHUI_RESET}" ;;
     underline) echo -e - "${SHUI_UNDERLINE}${*}${SHUI_RESET}" ;;
     text)
-      local color="$SHUI_COLOR_PRIMARY"
+      local color="$SHUI_COLOR_ACCENT"
       local -a words=()
 
       while [[ $# -gt 0 ]]; do
@@ -28,7 +28,7 @@ _shui_text() {
               info)    color="$SHUI_COLOR_INFO"    ;;
               muted)   color="$SHUI_COLOR_MUTED"   ;;
               accent)  color="$SHUI_COLOR_ACCENT"  ;;
-              primary) color="$SHUI_COLOR_PRIMARY" ;;
+              primary) color="$SHUI_COLOR_ACCENT" ;;
             esac
             shift ;;
           --) shift; words+=("$@"); break ;;

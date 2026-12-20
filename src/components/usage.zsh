@@ -209,7 +209,7 @@ _shui_usage() {
   local -a lines=() pairs=()
 
   # Colour before bold: a 16-colour fallback may open with a reset.
-  local title="${SHUI_COLOR_PRIMARY}${bold}" head="${SHUI_COLOR_ACCENT}${bold}"
+  local title="${SHUI_COLOR_ACCENT}${bold}" head="${SHUI_COLOR_HEADING}${bold}"
   local typed="$bold" hole="${muted}${SHUI_ITALIC}"
 
   line="${title}${name}${reset}"

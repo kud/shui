@@ -13,6 +13,8 @@ shui.zsh                  # main entrypoint — loads tokens, icons, theme, comp
 src/
   tokens/
     colors.zsh            # _shui_color(), _shui_bg_color(), _shui_repeat(), _shui_visible_len()
+    colors.zsh also holds _shui_role_sgr() and _shui_theme_roles(): every SHUI_COLOR_/SHUI_BG_<ROLE> from the spec
+    spec.zsh              # GENERATED from the CLI design system tokens.json (scripts/sync-spec.zsh): roles, inks, spinner
     contract.zsh          # _SHUI_REQUIRED_TOKENS list + _shui_validate_theme()
   icons/
     unicode.zsh           # base layer — standard Unicode symbols, always sourced first
@@ -58,6 +60,7 @@ examples/
 ## Loading order (shui.zsh)
 
 1. `src/tokens/colors.zsh` — utilities available to themes
+   then `src/tokens/spec.zsh` — the spec's colour roles and motion constants (generated, do not edit)
 2. `src/tokens/contract.zsh` — token list + validation function
 3. `src/icons/unicode.zsh` — base Unicode symbols, loaded regardless of icon set **when the locale is UTF-8**.
    Otherwise every `$'\U…'` escape is a fatal "character not in range", so shui skips it and switches any
@@ -67,7 +70,7 @@ examples/
 6. `_shui_validate_theme` — aborts if any required token is missing
 7. All `src/components/*.zsh`
 
-Themes only define **colours**. Icons are owned by icon sets. The `plain` theme is an exception — it overrides icon tokens with ASCII fallbacks intentionally.
+Themes only define **colours**, and take them from the spec's roles through `_shui_theme_roles` (old hue names such as `SHUI_COLOR_PRIMARY` are deprecated aliases). Icons are owned by icon sets. The `plain` theme is an exception — it overrides icon tokens with ASCII fallbacks intentionally.
 
 `unicode.zsh` defines geometric symbols (`SHUI_ICON_BULLET`, `SHUI_ICON_CIRCLE`, etc.) that work in any terminal. Icon sets can override these — `none.zsh` blanks them; `emoji.zsh` inherits them unchanged. Nerd Font-only tokens (`SHUI_ICON_PL_*`) are defined only in `nerd.zsh` and have no equivalent in other sets.
 
