@@ -35,12 +35,14 @@ SHUI_COLOR_BOLD_WHITE=$(_shui_sgr "1;37")
 
 # Pill fills and inks as ANSI 256 indices, from the CLI design system tokens
 # (tests/spec, checked by tests/test-spec.zsh). The spec chooses the ink per
-# variant, so nothing is measured at render time.
+# variant, so nothing is measured at render time. White is 231, not 15: 0–15
+# are the palette themes repaint (Catppuccin Mocha's 15 is a grey), 231 is a
+# fixed #FFFFFF.
 typeset -gA SHUI_PILL_FILL=(
   success 79  error 203  warning 214  info 117  accent 208  muted 8   group 176
 )
 typeset -gA SHUI_PILL_INK=(
-  success 0   error 15   warning 0    info 0    accent 0    muted 15  group 15
+  success 0   error 231  warning 0    info 0    accent 0    muted 231 group 231
 )
 
 SHUI_BG_SUCCESS=$(_shui_bg_color  "42"        "42")
