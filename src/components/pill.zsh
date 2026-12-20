@@ -22,11 +22,11 @@ _shui_pill() {
     group)                  variant=group ;;
     muted|default|patch)    variant=muted ;;
     white|light)            fill=255 ink=0 ;;
-    <0-255>)                fill=$type ink=15 ;;
+    <0-255>)                fill=$type ink=231 ;;
     *)                      variant=muted ;;
   esac
   if [[ -n "$variant" ]]; then
-    fill=${SHUI_PILL_FILL[$variant]:-240} ink=${SHUI_PILL_INK[$variant]:-15}
+    fill=${SHUI_PILL_FILL[$variant]:-240} ink=${SHUI_PILL_INK[$variant]:-231}
   fi
 
   local reset=$'\e[0m' fg=$'\e[38;5;'${fill}'m'
