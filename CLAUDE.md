@@ -158,6 +158,8 @@ were told `0.1.0`. A version that lies is worse than no version at all.
 
 shui is a kit that implements [kud/cli-design-system](https://github.com/kud/cli-design-system); the spec is the base and shui interprets it, never the other way round. A new component, or a new variant or behaviour of an existing one, starts there: its spec under `components/<name>/`, its conformance cases and its `implementations.json` entry, tagged. Only then does shui implement it against that tag. A component that exists here with no spec behind it is a gap to file upstream, not a precedent.
 
+`mise run check:spec` enforces it in CI: every command of the `shui()` dispatcher needs an entry in `implementations.json` for shui at the tag in `tests/spec/VERSION`. The commands that shipped before their spec are listed in `spec-allowlist.txt`, which only shrinks: never add to it, spec the component instead.
+
 ## Syntax checking
 
 ```zsh

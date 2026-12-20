@@ -2,6 +2,10 @@
 description = "Run all test suites"
 run = "for f in tests/*.zsh; do zsh \"$f\" || exit 1; done"
 
+[tasks."check:spec"]
+description = "Check every command has an entry in the spec's implementations.json (spec first)"
+run = "node scripts/check-spec-first.mjs"
+
 [tasks.lint]
 description = "Syntax-check all Zsh source files"
 run = "zsh -n shui.zsh && zsh -n src/**/*.zsh && echo 'OK'"
