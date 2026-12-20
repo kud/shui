@@ -1,7 +1,8 @@
 #!/usr/bin/env zsh
 #
-# Copies the CLI design system's tokens and the conformance cases of the
-# components shui implements into tests/spec, at one tag, so the tests stay
+# Copies the CLI design system's tokens, its implementations.json (read by
+# scripts/check-spec-first.mjs) and the conformance cases of the components
+# shui implements into tests/spec, at one tag, so the tests stay
 # offline and a new spec version is one reviewable commit. It then writes
 # src/tokens/spec.zsh from those tokens (node, at sync time only): the colour
 # roles and motion constants the themes and the spinner read at load time.
@@ -21,6 +22,7 @@ git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" https:/
 
 mkdir -p "$target"
 cp "$tmp/spec/foundations/tokens.json" "$target/tokens.json"
+cp "$tmp/spec/implementations.json" "$target/implementations.json"
 local component
 for component in $components; do
   mkdir -p "$target/$component/cases"

@@ -14,4 +14,5 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y zsh
       - uses: jdx/mise-action@v5
       - run: mise run lint
+      - run: mise run check:spec
       - run: mise run test
