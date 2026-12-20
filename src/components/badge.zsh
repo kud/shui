@@ -24,13 +24,13 @@ _shui_badge() {
     info)           variant=info ;;
     accent|primary) variant=accent ;;
     group)          variant=group ;;
-    prod)           bg="$SHUI_BG_ACCENT"; fg="\033[1;30m" ;;
+    prod)           bg="$SHUI_BG_ACCENT"; fg="$(_shui_color "1;38;5;16" "1;30")" ;;
     *)              variant=muted ;;
   esac
   if [[ -n "$variant" ]]; then
     local fill="SHUI_BG_${(U)variant}"
     bg=${(P)fill}
-    (( ${SHUI_PILL_INK[$variant]:-15} == 0 )) && fg=$SHUI_INK_BLACK || fg=$SHUI_INK_WHITE
+    (( ${SHUI_PILL_INK[$variant]:-231} == ${SHUI_SPEC_INK256[black]} )) && fg=$SHUI_INK_BLACK || fg=$SHUI_INK_WHITE
   fi
 
   printf "${bg}${fg} %s ${SHUI_RESET}" "$text"

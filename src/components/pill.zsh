@@ -21,7 +21,7 @@ _shui_pill() {
     accent|primary|major)   variant=accent ;;
     group)                  variant=group ;;
     muted|default|patch)    variant=muted ;;
-    white|light)            fill=255 ink=0 ;;
+    white|light)            fill=255 ink=16 ;;
     <0-255>)                fill=$type ink=231 ;;
     *)                      variant=muted ;;
   esac

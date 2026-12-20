@@ -260,7 +260,7 @@ _SHUI_SCREEN_ROWS=0
 _t_section "badge prod"
 
 _out=$(TERM=xterm-256color FORCE_COLOR=1 SHUI_THEME=default zsh -fc "source ${SHUI_DIR}/shui.zsh; shui badge prod")
-assert_eq "bold black on 208, uppercase, padded" $'\e[48;5;208m\e[1;30m PROD \e[0m' "$_out"
+assert_eq "bold fixed black 16 on 208, uppercase, padded" $'\e[48;5;208m\e[1;38;5;16m PROD \e[0m' "$_out"
 _out=$(TERM=xterm FORCE_COLOR=1 SHUI_THEME=default zsh -fc "source ${SHUI_DIR}/shui.zsh; shui badge prod")
 assert_eq "16 colours: yellow stands in for orange" $'\e[43m\e[1;30m PROD \e[0m' "$_out"
 _out=$(FORCE_COLOR=1 SHUI_THEME=default zsh -fc "source ${SHUI_DIR}/shui.zsh; shui badge prod live")

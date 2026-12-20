@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.18.1] — 2026-12-20
+
+### ♿ Accessibility
+
+- Black ink on pills and badges is now the fixed 256-colour index 16 instead of palette slot 0, following the CLI design system v0.4.1. Themes repaint 0 to 15: under Catppuccin Mocha slot 0 is `#45475A`, which left `FAILED` at 2.9:1 on the error fill. Index 16 stays `#000000` whatever the theme. The `prod` badge and the picker's `{prod:…}` pill move to 16 too, and the grey `{pill:…}` text from 15 to 231. Sixteen-colour output is unchanged.
+
+---
+
 ## [1.18.0] — 2026-12-20
 
 ### ♿ Accessibility
