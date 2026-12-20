@@ -224,8 +224,9 @@ _tty 80 "ENTER=y zsh $_COMMAND release" "(Y/n)" "$_ETX"
 assert_eq "ctrl-c too" 130 "$_CODE"
 _tty 80 "zsh $_COMMAND release" "$_ASK" $'x \e[A\eyY'
 assert_eq "other keys, arrows and alt-y do nothing; Y answers" "$(_fixture normal)" "$_SCREEN"
-_tty 80 "ENTER=y zsh $_COMMAND release" "Release" $'y\ry\r' "(Y/n)" n
+_tty 80 "WAIT_FOR_TYPEAHEAD=1 ENTER=y zsh $_COMMAND release" "Release" $'yy\r' "(Y/n)" n
 assert_contains "keys typed before the question do not answer it" "Publish 1.4.0? no" "$_SCREEN"
+assert_eq "pre-prompt typeahead: exit" 0 "$_CODE"
 
 mkdir $_TMP/nostty
 print -r -- $'#!/bin/sh\n[ "$1" = -g ] && exit 1\nexec '"$(whence -p stty)"$' "$@"' >| $_TMP/nostty/stty
@@ -237,7 +238,16 @@ assert_eq "an error is not the person's no" "$(_fixture could-not-ask)" "$_SCREE
 _t_section "ctrl-c"
 # ---------------------------------------------------------------------------
 
-_alive() { local pid n=0; for pid in $(<$TREE); do kill -0 $pid 2>/dev/null && (( n++ )); done; print $n }
+# A zombie is gone: killed, waiting only for a parent to collect it. Where pid 1
+# reaps nothing (a container), an orphan stays one, and kill -0 still finds it.
+_alive() {
+  local pid st n=0
+  for pid in $(<$TREE); do
+    st=$(ps -o stat= -p $pid 2>/dev/null)
+    [[ -n ${st// /} && ${st// /} != Z* ]] && (( n++ ))
+  done
+  print $n
+}
 
 : >| $TREE
 _tty 80 "BUILD=slow zsh $_COMMAND release" "m    Build" ""  "m    Build" "$_ETX"
