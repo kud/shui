@@ -2,7 +2,7 @@
 #
 # Tests for the colour gate: NO_COLOR and a non-TTY stdout strip every escape,
 # FORCE_COLOR restores them, and the two one-shot rulings hold — a section
-# heading carries no hue, muted is SGR 2 and never italic.
+# heading carries no hue, muted is the spec's muted grey and never italic.
 # Run: zsh tests/test-color-gate.zsh
 #
 
@@ -39,7 +39,8 @@ _out=$(shui section Hosts)
 assert_contains     "section is bold" $'\033[1m' "$_out"
 assert_not_contains "section carries no hue" $'\033[3' "$_out"
 _out=$(shui muted quiet)
-assert_contains     "muted is SGR 2" $'\033[2m' "$_out"
+assert_contains     "muted is the spec's muted grey" "$SHUI_COLOR_MUTED" "$_out"
+assert_not_contains "muted is not SGR 2, whose contrast the theme decides" $'\033[2m' "$_out"
 assert_not_contains "muted is never italic" $'\033[3m' "$_out"
 
 _t_results

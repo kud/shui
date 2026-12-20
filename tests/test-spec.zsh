@@ -115,17 +115,12 @@ for role in $SHUI_SPEC_ROLES; do
   else
     want_fg=${(q+):-$'\e['${fg16}m} want_bg=${(q+):-$'\e['${bg16}m}
   fi
-  [[ $role == muted ]] || assert_eq "$role: foreground at 256 colours" "$want_fg" "${got[1]}"
+  assert_eq "$role: foreground at 256 colours" "$want_fg" "${got[1]}"
   assert_eq "$role: fill at 256 colours" "$want_bg" "${got[2]}"
   got=("${(@f)$(_spec_tokens xterm-256color minimal SHUI_COLOR_$name)}")
   want_fg=${(q+):-$'\e['${fg16}m}
   assert_eq "$role: 16-colour index under minimal" "$want_fg" "${got[1]}"
 done
-
-_t_section "muted text"
-got=$(_spec_tokens xterm-256color default SHUI_COLOR_MUTED)
-want_fg=${(q+):-$'\e[2m'}
-assert_eq "muted text is SGR 2, the spec's muted hex on its ground" "$want_fg" "$got"
 
 _t_section "states"
 # tokens.json states: each message is drawn in its state's role.

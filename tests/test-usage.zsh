@@ -209,7 +209,7 @@ _t_section "style reinforces, never carries"
 # Weight carries the hierarchy and hue only adds to it: the name and the
 # headings are the two coloured things, and both are bold as well. The depth is
 # pinned so the two hues are the 256-colour cells whatever terminal runs this.
-_B=$'\033[1m' _M=$'\033[2m' _I=$'\033[3m' _R=$'\033[0m'
+_B=$'\033[1m' _M=$'\033[38;5;247m' _I=$'\033[3m' _R=$'\033[0m'
 _P=$'\033[38;5;208m' _A=$'\033[38;5;110m'
 _out=$(_render FORCE_COLOR=1 TERM=xterm-256color -- $_FULL)
 _lines=("${(@f)_out}")
@@ -232,9 +232,11 @@ assert_contains "brackets of an optional part muted, its flag bold" \
   "${_M}[${_R}${_B}-d ${_R}${_M}${_I}<dir>${_R}${_M}]${_R}" "$_out2"
 
 _hue=$'\033\\[[0-9;]*(3[0-9]|4[0-9]|9[0-9]|10[0-9])[;m]'
-_hues=$(print -r -- "$_out" | grep -cE "$_hue" || true)
+# The muted grey is furniture, not a hue: it is set aside before counting.
+_greyless=${_out//"$_M"/}
+_hues=$(print -r -- "$_greyless" | grep -cE "$_hue" || true)
 assert_eq "hue on the name and the four headings, nowhere else" "5" "${_hues:-0}"
-_thin=$(print -r -- "$_out" | grep -E "$_hue" | grep -cvE "${_hue}"$'[0-9;]*m?\033\\[1m' || true)
+_thin=$(print -r -- "$_greyless" | grep -E "$_hue" | grep -cvE "${_hue}"$'[0-9;]*m?\033\\[1m' || true)
 assert_eq "every hue is bold too" "0" "${_thin:-0}"
 
 _out16=$(_render FORCE_COLOR=1 TERM=dumb -- $_FULL)

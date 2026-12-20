@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.18.0] — 2026-12-20
+
+### ♿ Accessibility
+
+- Every grey now reaches WCAG AA contrast (4.5:1) on a dark terminal, following the CLI design system v0.4.0. `muted` text moves from dim (SGR 2), whose contrast depended on the theme, to the fixed grey 247; `dim` moves to 245 and `secondary` to 250, so the three neutrals stay three distinct steps.
+- The `error`, `group` and `muted` pills and badges take black ink instead of white, which read at 2.4 to 3.2:1 on those fills; black reaches 6.7 to 8.7:1. The muted fill moves from index 8 to 247.
+
+---
+
 ## [1.17.0] — 2026-12-20
 
 ### 🎨 Design

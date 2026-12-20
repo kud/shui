@@ -86,9 +86,10 @@ and every theme takes its roles from there.
 | `SHUI_INK_BLACK` `SHUI_INK_WHITE`                          | Text on a fill                              |
 | `SHUI_ICON_SUCCESS` `SHUI_ICON_ERROR` …                    | Status & UI icons                           |
 
-Muted text is SGR 2 (dim), which renders the spec's muted hex on its dark ground; muted fills
-take the role's index 8. `SHUI_COLOR_HEADING` is shui's own blue until the spec defines
-heading tiers.
+The three neutrals are fixed greys from the 256-colour ramp, so a theme can't repaint them below
+readable contrast: `secondary` 250, `muted` 247, `dim` 245, each at least 4.5:1 on the dark
+ground. Every pill and badge fill takes black ink. `SHUI_COLOR_HEADING` is shui's own blue
+until the spec defines heading tiers.
 
 ### Deprecated hue names
 
