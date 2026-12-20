@@ -443,14 +443,16 @@ _shui_markup_plain() {
 
 # The pills' SGRs, worked out once per shell: <style>_cap paints a cap in the
 # fill colour, <style>_fill is the background and the text. prod is bold black
-# on orange (yellow on 16 colours); pill is light text on grey 240.
+# on orange (yellow on 16 colours); pill is white text on grey 240. At 256
+# colours both inks are fixed indices (16, 231): 0 to 15 are the terminal
+# palette, which themes repaint.
 typeset -gA _SHUI_PILL_SGR
 _shui_markup_pill_sgr() {
   (( ${#_SHUI_PILL_SGR} )) && return
   _SHUI_PILL_SGR=(
     prod_cap  "$(_shui_color "38;5;208" "33")"
-    prod_fill "$(_shui_bg_color "48;5;208" "43")"$'\e[1;30m'
+    prod_fill "$(_shui_bg_color "48;5;208" "43")$(_shui_color "1;38;5;16" "1;30")"
     pill_cap  "$(_shui_color "38;5;240" "90")"
-    pill_fill "$(_shui_bg_color "48;5;240" "100")$(_shui_color "38;5;15" "97")"
+    pill_fill "$(_shui_bg_color "48;5;240" "100")$(_shui_color "38;5;231" "97")"
   )
 }

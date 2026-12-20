@@ -72,12 +72,12 @@ assert_eq "a pill sits inside a cell with text"   "x $(_pill prod prod)|8" "$(_m
 assert_eq "each cap counts one cell"              "${#${:-staging}}" "$(( $(_m '{pill:staging}' | cut -d'|' -f2) - 2 ))"
 assert_eq "a cut pill keeps its caps"             "$(_pill pill st)…|5" "$(_m '{pill:staging}' 5)"
 assert_eq "no room for a pill: it goes whole"     "x …|3" "$(_m 'x {prod:prod}' 5)"
-assert_contains "prod: the text is bold black"    $'\e[1;30m' "${_SHUI_PILL_SGR[prod_fill]}"
 _sgr() { TERM=xterm-256color FORCE_COLOR=1 zsh -fc "source '${SHUI_DIR}/shui.zsh'; _shui_markup_pill_sgr; print -r -- \${_SHUI_PILL_SGR[$1]}" | cat -v; }
+assert_contains "prod: the text is bold fixed black 16" "1;38;5;16" "$(_sgr prod_fill)"
 assert_contains "prod: the fill is 208"           "48;5;208" "$(_sgr prod_fill)"
 assert_contains "prod: the caps are 208"          "38;5;208" "$(_sgr prod_cap)"
 assert_contains "pill: the fill is grey 240"      "48;5;240" "$(_sgr pill_fill)"
-assert_contains "pill: the text is light"         "38;5;15"  "$(_sgr pill_fill)"
+assert_contains "pill: the text is fixed white 231" "38;5;231" "$(_sgr pill_fill)"
 _mo() { zsh -fc "source '${SHUI_DIR}/shui.zsh'; local -a reply; _shui_markup '$1'; print -r -- \"\${reply[1]}|\${reply[2]}\""; }
 assert_eq "NO_COLOR: [prod]"                      "[prod]|6"    "$(NO_COLOR=1 _mo '{prod:prod}')"
 assert_eq "NO_COLOR: [staging]"                   "[staging]|9" "$(NO_COLOR=1 _mo '{pill:staging}')"
