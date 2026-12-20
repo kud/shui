@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.16.1] — 2026-12-20
+
+### 🐛 Fixes
+
+- White pill text stays white under any terminal theme. The error, muted and group pills (and raw 0-255 fills) now ink with 256-colour index 231 instead of ANSI 15, which themes such as Catppuccin Mocha repaint as grey. The vendored spec cases follow the CLI design system v0.2.0.
+
+---
+
 ## [1.16.0] — 2026-12-19
 
 ### 🎨 Design
