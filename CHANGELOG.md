@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.17.0] — 2026-12-20
+
+### 🎨 Design
+
+- The whole theme now comes from the CLI design system's colour roles (spec v0.2.0) instead of hand-typed ANSI codes. `SHUI_COLOR_<ROLE>` and `SHUI_BG_<ROLE>` exist for every role (accent, success, warning, error, info, group, link, added, removed, secondary, muted, dim, track…), plus `SHUI_INK_BLACK` and `SHUI_INK_WHITE`. Messages, rows, the timeline and the spinner move to the spec's values (success 79, warning 214, error 203, info 117, group 176), so they stay readable under any terminal palette. ([fa6a411](https://github.com/kud/shui/commit/fa6a411))
+- Badges take their fill from the role and their ink from the pill spec, so a badge and a pill of the same variant match. `accent` and `group` badges are new.
+- `SHUI_COLOR_ACCENT` is now the spec's accent, the orange `PRIMARY` used to be; it was a blue (110). Usage section heads and `subsection` keep the blue through a new `SHUI_COLOR_HEADING`. `--color=accent` on `text`, `divider`, `fence` and `typewriter` is now orange.
+
+### ✨ Features
+
+- `NO_MOTION` / `REDUCE_MOTION` are honoured: `spinner` runs the command and prints only its final line, `loader` shows its message once, `typewriter` and `fade-in` print the text in one go. The spinner's frames and 80 ms interval come from the spec.
+
+### ⚠️ Deprecated
+
+- The hue names stay for one release as aliases of their role: `SHUI_COLOR_PRIMARY` → `ACCENT`, `DANGER` → `ERROR`, `CYAN` → `INFO`, `MAGENTA` → `GROUP`, `WHITE` → `SHUI_INK_WHITE`, `BOLD_WHITE` → `SHUI_BOLD` + `SHUI_INK_WHITE`, and `SHUI_BG_PRIMARY` → `SHUI_BG_ACCENT`.
+
+---
+
 ## [1.16.1] — 2026-12-20
 
 ### 🐛 Fixes
