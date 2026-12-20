@@ -28,7 +28,7 @@ _shui_text() {
               info)    color="$SHUI_COLOR_INFO"    ;;
               muted)   color="$SHUI_COLOR_MUTED"   ;;
               accent)  color="$SHUI_COLOR_ACCENT"  ;;
-              primary) color="$SHUI_COLOR_ACCENT" ;;
+              primary) color="$SHUI_COLOR_ACCENT"  ;;
             esac
             shift ;;
           --) shift; words+=("$@"); break ;;

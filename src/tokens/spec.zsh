@@ -1,11 +1,11 @@
 #!/usr/bin/env zsh
 #
-# GENERATED from kud/cli-design-system v0.1.0 (foundations/tokens.json) by
+# GENERATED from kud/cli-design-system v0.2.0 (foundations/tokens.json) by
 # scripts/sync-spec.zsh — do not edit. Take a new spec version with
 # `zsh scripts/sync-spec.zsh <tag>` and commit the result.
 #
 
-typeset -g SHUI_SPEC_VERSION='v0.1.0'
+typeset -g SHUI_SPEC_VERSION='v0.2.0'
 
 # Colour roles, in the spec's order.
 typeset -ga SHUI_SPEC_ROLES=(accent success warning error info group link added removed secondary muted dim track trackHighlight selection)
@@ -68,7 +68,7 @@ typeset -gA SHUI_SPEC_ANSI16=(
 # Inks: text drawn on a filled ground (pills, badges).
 typeset -gA SHUI_SPEC_INK256=(
   black '0'
-  white '15'
+  white '231'
 )
 
 typeset -gA SHUI_SPEC_INK16=(

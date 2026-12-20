@@ -20,7 +20,7 @@ _shui_animation() {
               info)    color="$SHUI_COLOR_INFO"    ;;
               muted)   color="$SHUI_COLOR_MUTED"   ;;
               accent)  color="$SHUI_COLOR_ACCENT"  ;;
-              primary) color="$SHUI_COLOR_ACCENT" ;;
+              primary) color="$SHUI_COLOR_ACCENT"  ;;
             esac
             shift ;;
           --) shift; (( $# )) && text="${argv[-1]}"; break ;;

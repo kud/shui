@@ -29,7 +29,7 @@ _shui_layout() {
               error)   color="$SHUI_COLOR_ERROR"   ;;
               warning) color="$SHUI_COLOR_WARNING" ;;
               info)    color="$SHUI_COLOR_INFO"    ;;
-              primary) color="$SHUI_COLOR_ACCENT" ;;
+              primary) color="$SHUI_COLOR_ACCENT"  ;;
               accent)  color="$SHUI_COLOR_ACCENT"  ;;
               muted)   color="$SHUI_COLOR_MUTED"   ;;
             esac
@@ -64,7 +64,7 @@ _shui_layout() {
               error)   label_color="$SHUI_COLOR_ERROR"   ;;
               warning) label_color="$SHUI_COLOR_WARNING" ;;
               info)    label_color="$SHUI_COLOR_INFO"    ;;
-              primary) label_color="$SHUI_COLOR_ACCENT" ;;
+              primary) label_color="$SHUI_COLOR_ACCENT"  ;;
               accent)  label_color="$SHUI_COLOR_ACCENT"  ;;
               muted)   label_color="$SHUI_COLOR_MUTED"   ;;
             esac
