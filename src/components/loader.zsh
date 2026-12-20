@@ -26,6 +26,13 @@ _shui_loader() {
     msg="$REPLY"
   fi
 
+  # Without motion: the message once for the duration, no frames.
+  if ! _shui_motion; then
+    printf '\r%s%s%s' "$SHUI_COLOR_INFO" "$msg" "$SHUI_RESET"
+    sleep "$duration"
+    style=none
+  fi
+
   case "$style" in
     dots)
       local end=$(( EPOCHSECONDS + duration ))
@@ -50,7 +57,7 @@ _shui_loader() {
       done
       ;;
     spinner)
-      local frames=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
+      local frames=("${SHUI_SPEC_SPINNER_FRAMES[@]}")
       local end=$(( EPOCHSECONDS + duration ))
       local i=0
       while (( EPOCHSECONDS < end )); do

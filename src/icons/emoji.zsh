@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 #
 # emoji icon set — Unicode emoji, no special font required
-# GENERATED from @kud/glyphs v0.4.0 by scripts/sync-icons.zsh — do not edit.
+# GENERATED from @kud/glyphs v0.6.0 by scripts/sync-icons.zsh — do not edit.
 # Change the glyph upstream in @kud/glyphs, bump GLYPHS_VERSION, and re-run the sync.
 #
 

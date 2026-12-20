@@ -764,7 +764,7 @@ _shui_timeline_glyphs() {
   glyph+=(color 0 muted '' bold '' primary '' success '' error '' reset '')
   if (( _SHUI_COLOR_DEPTH )) && [[ -t 1 || -n "${FORCE_COLOR:-}" ]]; then
     glyph+=(
-      color 1 muted "$SHUI_COLOR_MUTED" bold "$SHUI_BOLD" primary "$SHUI_COLOR_PRIMARY"
+      color 1 muted "$SHUI_COLOR_MUTED" bold "$SHUI_BOLD" primary "$SHUI_COLOR_ACCENT"
       success "$SHUI_COLOR_SUCCESS" error "$SHUI_COLOR_ERROR" reset "$SHUI_RESET"
     )
   fi

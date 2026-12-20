@@ -6,7 +6,7 @@ _shui_animation() {
   case "$type" in
     typewriter)
       local delay=0.03
-      local color="$SHUI_COLOR_PRIMARY"
+      local color="$SHUI_COLOR_ACCENT"
       local text=""
       while [[ $# -gt 0 ]]; do
         case "$1" in
@@ -20,7 +20,7 @@ _shui_animation() {
               info)    color="$SHUI_COLOR_INFO"    ;;
               muted)   color="$SHUI_COLOR_MUTED"   ;;
               accent)  color="$SHUI_COLOR_ACCENT"  ;;
-              primary) color="$SHUI_COLOR_PRIMARY" ;;
+              primary) color="$SHUI_COLOR_ACCENT"  ;;
             esac
             shift ;;
           --) shift; (( $# )) && text="${argv[-1]}"; break ;;
@@ -29,6 +29,8 @@ _shui_animation() {
       done
       local ch i
       printf '%s' "$color"
+      # Without motion the text lands whole, as the last frame would.
+      _shui_motion || { printf '%s%s\n' "$text" "$SHUI_RESET"; return; }
       for ((i=1; i<=${#text}; i++)); do
         ch="${text[$i]}"
         printf '%s' "$ch"
@@ -47,6 +49,7 @@ _shui_animation() {
         esac
       done
       local s
+      _shui_motion || steps=0
       # The fade redraws with \r, which only reaches the start of the current row:
       # text wider than the terminal wraps, and each step would land a row lower.
       # Such text skips the fade and is printed once.

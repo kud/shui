@@ -376,7 +376,7 @@ _shui_list_render_columns() {
     if (( i == cursor )); then
       _shui_columns_line "${col_rows[$i]}" "" "$SHUI_BOLD"
       printf '\033[2K\r  %s%s%s %s %s\n' \
-        "$SHUI_COLOR_PRIMARY" "$pointer" "$SHUI_RESET" "$check" "${reply[1]}"
+        "$SHUI_COLOR_ACCENT" "$pointer" "$SHUI_RESET" "$check" "${reply[1]}"
     else
       _shui_columns_line "${col_rows[$i]}" "" ""
       printf '\033[2K\r  %s %s %s\n' "$blank" "$check" "${reply[1]}"

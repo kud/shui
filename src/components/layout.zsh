@@ -15,7 +15,7 @@ _shui_layout() {
       echo -e "\n${SHUI_COLOR_WARNING}${SHUI_BOLD}${*}${SHUI_RESET}"
       ;;
     subsection)
-      echo -e - "${SHUI_COLOR_ACCENT}${SHUI_BOLD}${SHUI_ICON_BULLET:+${SHUI_ICON_BULLET} }${*}${SHUI_RESET}"
+      echo -e - "${SHUI_COLOR_HEADING}${SHUI_BOLD}${SHUI_ICON_BULLET:+${SHUI_ICON_BULLET} }${*}${SHUI_RESET}"
       ;;
     divider)
       local char="─" width="$_SHUI_TERMINAL_WIDTH" color="$SHUI_COLOR_MUTED"
@@ -29,7 +29,7 @@ _shui_layout() {
               error)   color="$SHUI_COLOR_ERROR"   ;;
               warning) color="$SHUI_COLOR_WARNING" ;;
               info)    color="$SHUI_COLOR_INFO"    ;;
-              primary) color="$SHUI_COLOR_PRIMARY" ;;
+              primary) color="$SHUI_COLOR_ACCENT"  ;;
               accent)  color="$SHUI_COLOR_ACCENT"  ;;
               muted)   color="$SHUI_COLOR_MUTED"   ;;
             esac
@@ -43,7 +43,7 @@ _shui_layout() {
       printf '%s\n' "${SHUI_RESET}"
       ;;
     hr)
-      printf '%s' "${SHUI_COLOR_PRIMARY}"
+      printf '%s' "${SHUI_COLOR_ACCENT}"
       _shui_repeat "─" 40
       printf '%s\n' "${SHUI_RESET}"
       ;;
@@ -64,7 +64,7 @@ _shui_layout() {
               error)   label_color="$SHUI_COLOR_ERROR"   ;;
               warning) label_color="$SHUI_COLOR_WARNING" ;;
               info)    label_color="$SHUI_COLOR_INFO"    ;;
-              primary) label_color="$SHUI_COLOR_PRIMARY" ;;
+              primary) label_color="$SHUI_COLOR_ACCENT"  ;;
               accent)  label_color="$SHUI_COLOR_ACCENT"  ;;
               muted)   label_color="$SHUI_COLOR_MUTED"   ;;
             esac

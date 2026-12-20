@@ -17,7 +17,9 @@ _shui_spinner() {
   done
   [[ "$1" == "--" ]] && shift
 
-  local -a frames=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
+  local -a frames=("${SHUI_SPEC_SPINNER_FRAMES[@]}")
+  local interval
+  printf -v interval '%.3f' $(( SHUI_SPEC_SPINNER_INTERVAL_MS / 1000.0 ))
 
   # Each frame returns to column 0 with \r, which only reaches the start of the
   # current row: a message wider than the terminal wraps, and every frame then
@@ -36,10 +38,11 @@ _shui_spinner() {
   local pid=$!
   local i=1
 
-  while kill -0 "$pid" 2>/dev/null; do
-    printf '\r%s%s%s %s' "$SHUI_COLOR_PRIMARY" "${frames[$i]}" "$SHUI_RESET" "$frame_msg"
+  # Without motion the command runs unseen and only its final line is drawn.
+  while _shui_motion && kill -0 "$pid" 2>/dev/null; do
+    printf '\r%s%s%s %s' "$SHUI_COLOR_ACCENT" "${frames[$i]}" "$SHUI_RESET" "$frame_msg"
     i=$(( (i % ${#frames[@]}) + 1 ))
-    sleep 0.08
+    sleep $interval
   done
 
   wait "$pid"
@@ -63,9 +66,9 @@ _shui_spinner() {
 
 _shui_spinner_tick() {
   local frame_idx="$1" msg="$2"
-  local -a frames=("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏")
+  local -a frames=("${SHUI_SPEC_SPINNER_FRAMES[@]}")
   local idx=$(( (frame_idx % ${#frames[@]}) + 1 ))
-  printf '\r%s%s%s %s' "$SHUI_COLOR_PRIMARY" "${frames[$idx]}" "$SHUI_RESET" "$msg"
+  printf '\r%s%s%s %s' "$SHUI_COLOR_ACCENT" "${frames[$idx]}" "$SHUI_RESET" "$msg"
 }
 
 _shui_spinner_clear() {

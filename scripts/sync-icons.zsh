@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-GLYPHS_VERSION=v0.4.0
+GLYPHS_VERSION=v0.6.0
 GLYPHS_RAW="https://raw.githubusercontent.com/kud/glyphs/${GLYPHS_VERSION}/zsh"
 ICONS="${0:A:h}/../src/icons"
 
@@ -36,9 +36,9 @@ fetch() { curl -fsSL "${GLYPHS_RAW}/$1.zsh" | grep -E '^ICON_' | sed 's/^ICON_/S
 { header "emoji icon set — Unicode emoji, no special font required"
   fetch emoji } >| "${ICONS}/emoji.zsh"
 
-# State vocabulary for the unicode base layer. @kud/glyphs v0.4.0 carries no
-# `unicode` value for these names, so its unicode.zsh is geometrics only and a
-# set that inherits the base (or the base alone) has no success/error/... glyph.
+# State vocabulary for the unicode base layer. @kud/glyphs v0.4.0 carried no
+# `unicode` value for these names; since v0.6.0 upstream emits all of them, so
+# this list is a safety net only.
 # Appended only for names upstream does not already emit: once glyphs.json gains
 # a `unicode` field for one, upstream wins and its line here becomes inert.
 UNICODE_STATES=(

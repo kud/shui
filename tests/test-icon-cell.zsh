@@ -87,7 +87,9 @@ _t_section "with colour"
 _out=$(env FORCE_COLOR=1 SHUI_ICONS=none zsh -fc "source '${SHUI_DIR}/shui.zsh'; shui success Saved")
 assert_eq "no glyph: no colour pair wrapped around nothing" "Saved" "$_out"
 _out=$(env FORCE_COLOR=1 SHUI_ICONS=ascii zsh -fc "source '${SHUI_DIR}/shui.zsh'; shui success Saved")
-assert_eq "a glyph keeps its colour" $'\033[32m+\033[0m Saved' "$_out"
+_want=$(env FORCE_COLOR=1 SHUI_ICONS=ascii zsh -fc "source '${SHUI_DIR}/shui.zsh'; print -rn -- \$SHUI_COLOR_SUCCESS")
+assert_contains "the success role is a colour" $'\033[' "$_want"
+assert_eq "a glyph keeps its colour, the success role" "${_want}+"$'\033[0m Saved' "$_out"
 
 # ---------------------------------------------------------------------------
 _t_section "row has no icon cell"

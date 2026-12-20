@@ -80,3 +80,57 @@ _shui_visible_len() {
 
   print -r -- "$len"
 }
+
+# One colour role of the CLI design system (src/tokens/spec.zsh) as an SGR
+# sequence, in REPLY: `_shui_role_sgr <role> <38|48> [depth]`, 38 for the
+# foreground, 48 for the fill. At 256 colours it is the role's 256 index; below,
+# or where the spec leaves a role off the 256 grid, its 16-colour index (8–15
+# as the bright 90–97 / 100–107). Depth 0 is empty, like every other colour.
+_shui_role_sgr() {
+  local role=$1 layer=$2 depth=${3:-$_SHUI_COLOR_DEPTH}
+  REPLY=""
+  (( depth == 0 )) && return
+  local c256=${SHUI_SPEC_ANSI256[$role]} c16=${SHUI_SPEC_ANSI16[$role]}
+  if (( depth >= 256 )) && [[ -n $c256 ]]; then
+    REPLY=$'\e['"${layer};5;${c256}m"
+  else
+    local -i base=$(( layer == 38 ? 30 : 40 )) index=$c16
+    (( index >= 8 )) && (( base += 60, index -= 8 ))
+    REPLY=$'\e['"$(( base + index ))m"
+  fi
+}
+
+# Sets every role token from the spec: SHUI_COLOR_<ROLE> and SHUI_BG_<ROLE> for
+# each role, SHUI_INK_BLACK and SHUI_INK_WHITE, and the old hue-named tokens as aliases of their role. A theme calls it with a depth to
+# pin one (minimal: 16, plain: 0); without, the terminal's own decides.
+_shui_theme_roles() {
+  local depth=${1:-$_SHUI_COLOR_DEPTH} role name REPLY
+  for role in $SHUI_SPEC_ROLES; do
+    name=${SHUI_SPEC_ROLE_TOKEN[$role]}
+    _shui_role_sgr $role 38 $depth; typeset -g "SHUI_COLOR_${name}=$REPLY"
+    _shui_role_sgr $role 48 $depth; typeset -g "SHUI_BG_${name}=$REPLY"
+  done
+
+  for name in black white; do
+    REPLY=""
+    if (( depth >= 256 )); then
+      REPLY=$'\e[38;5;'"${SHUI_SPEC_INK256[$name]}m"
+    elif (( depth > 0 )); then
+      local -i index=${SHUI_SPEC_INK16[$name]} base=30
+      (( index >= 8 )) && (( base += 60, index -= 8 ))
+      REPLY=$'\e['"$(( base + index ))m"
+    fi
+    typeset -g "SHUI_INK_${(U)name}=$REPLY"
+  done
+
+  # Deprecated hue names, kept one release as aliases of their role. The spec
+  # names colours by role (tokens.json, rules.noHueNames); new code uses the
+  # role token on the right.
+  typeset -g SHUI_COLOR_PRIMARY=$SHUI_COLOR_ACCENT
+  typeset -g SHUI_COLOR_DANGER=$SHUI_COLOR_ERROR
+  typeset -g SHUI_COLOR_CYAN=$SHUI_COLOR_INFO
+  typeset -g SHUI_COLOR_MAGENTA=$SHUI_COLOR_GROUP
+  typeset -g SHUI_COLOR_WHITE=$SHUI_INK_WHITE
+  typeset -g SHUI_COLOR_BOLD_WHITE=${SHUI_BOLD}${SHUI_INK_WHITE}
+  typeset -g SHUI_BG_PRIMARY=$SHUI_BG_ACCENT
+}

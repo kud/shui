@@ -49,6 +49,6 @@ _shui_row() {
   # align the common case; the space is what guarantees the columns stay columns.
   printf '  %s%-*s%s %s%-*s%s %s%s%s\n' \
     "$color" "$tag_width" "$tag" "$SHUI_RESET" \
-    "$SHUI_COLOR_BOLD_WHITE" "$name_width" "$name" "$SHUI_RESET" \
+    "$SHUI_BOLD" "$name_width" "$name" "$SHUI_RESET" \
     "$SHUI_COLOR_MUTED" "$detail" "$SHUI_RESET"
 }
