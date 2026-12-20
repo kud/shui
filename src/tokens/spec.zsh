@@ -1,11 +1,11 @@
 #!/usr/bin/env zsh
 #
-# GENERATED from kud/cli-design-system v0.4.1 (foundations/tokens.json) by
+# GENERATED from kud/cli-design-system v0.4.4 (foundations/tokens.json) by
 # scripts/sync-spec.zsh — do not edit. Take a new spec version with
 # `zsh scripts/sync-spec.zsh <tag>` and commit the result.
 #
 
-typeset -g SHUI_SPEC_VERSION='v0.4.1'
+typeset -g SHUI_SPEC_VERSION='v0.4.4'
 
 # Colour roles, in the spec's order.
 typeset -ga SHUI_SPEC_ROLES=(accent success warning error info group link added removed secondary muted dim track trackHighlight selection)
