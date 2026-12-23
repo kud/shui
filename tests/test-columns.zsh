@@ -37,6 +37,19 @@ assert_eq "bold is a style too"               "${B}x${Z}|1"              "$(_m '
 assert_eq "every style maps to its token"     "${SHUI_COLOR_WARNING}w${Z}${SHUI_COLOR_INFO}i${Z}|2" \
   "$(_m '{warning:w}{info:i}')"
 
+assert_eq "secondary maps to its role"        "${SHUI_COLOR_SECONDARY}Acme${Z}|4" "$(_m '{secondary:Acme}')"
+# Inked bold is opt-in (spec v0.5.0): {bold:} stays bare, {strong:} names the
+# text role's real foreground, so a terminal's bold colour cannot repaint it.
+assert_eq "{bold:} stays bare bold"           "${B}x${Z}|1" "$(_m '{bold:x}')"
+assert_eq "{strong:} is bold in the text role" "${B}${SHUI_COLOR_TEXT}x${Z}|1" "$(_m '{strong:x}')"
+_st() { SHUI_THEME=default TERM=xterm-256color FORCE_COLOR=1 zsh -fc "source '${SHUI_DIR}/shui.zsh'; local -a reply; _shui_markup '{strong:x}'; print -r -- \${reply[1]}" | cat -v; }
+assert_contains "{strong:} at 256 colours: 38;5;252" "38;5;252" "$(_st)"
+assert_not_contains "{strong:} never falls back to 39" "[39m" "$(_st)"
+# Off the cursor a pill drops its fill: stacked fills merge into one slab.
+_mq() { local -a reply; local -i _shui_pill_quiet=1; _shui_markup "$@"; print -r -- "${reply[1]}|${reply[2]}"; }
+assert_eq "quiet {prod:}: inked bold, same width" "${Z} ${B}${SHUI_COLOR_TEXT}PROD${Z} |6" "$(_mq '{prod:PROD}')"
+assert_eq "quiet {pill:}: muted text, same width" "${Z} ${D}QA${Z} |4" "$(_mq '{pill:QA}')"
+
 _t_section "_shui_markup: escapes and literal braces"
 
 assert_eq "{{ is a literal {"                 "{x}|3"         "$(_m '{{x}')"

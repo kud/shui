@@ -30,7 +30,7 @@ SHUI_COLOR_HEADING=$(_shui_color "38;5;110" "36")
 # Black is index 16, not 0 (spec v0.4.1): 0 to 15 are the terminal palette, which
 # themes repaint, while 16 stays #000000 whatever the theme.
 typeset -gA SHUI_PILL_FILL=(
-  success 79  error 203  warning 214  info 117  accent 208  muted 247 group 176
+  success 79  error 203  warning 220  info 117  accent 208  muted 247 group 176
 )
 typeset -gA SHUI_PILL_INK=(
   success 16  error 16   warning 16   info 16   accent 16   muted 16  group 16

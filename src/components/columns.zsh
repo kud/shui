@@ -17,14 +17,24 @@ typeset -gi _SHUI_PANE_MAX=6
 #
 # Cell text with colour spans, mapped to theme tokens rather than raw escapes:
 #
-#   {style:text}   paints text; style is success, warning, error, info, muted
-#                  or bold. Spans do not nest.
+#   {style:text}   paints text; style is success, warning, error, info, muted,
+#                  secondary or bold. Spans do not nest.
+#   {strong:text}  inked bold, opt-in (spec v0.5.0): bold with the text role's
+#                  real foreground (38;5;252, 37 on 16 colours, never 39), so a
+#                  terminal's own bold colour does not repaint it. {bold:} stays
+#                  bare bold, which the terminal may recolour.
 #   {prod:text}    the prod pill: bold black text on orange, rounded Nerd Font
 #                  caps either end, as `shui pill`; [text] without colour or
 #                  without a Nerd Font
 #   {pill:text}    a quiet pill, the same shape: light text on grey (240), for
 #                  every other environment; [text] in the same fallbacks
 #                  Both keep the text as written and count each cap as 1 cell.
+#                  With _shui_pill_quiet set (a list's rows off the cursor), a
+#                  pill drops its fill (spec v0.5.0, pill: no solid pills on
+#                  adjacent rows): {prod:} is the text in inked bold, as
+#                  {strong:}, so a terminal's bold colour cannot make it look
+#                  like the accent; {pill:} the text
+#                  muted, each padded by a space either end to the same width.
 #   {{  }}         a literal { (anywhere) or } (inside a span; outside one a }
 #                  is always literal)
 #
@@ -56,7 +66,7 @@ _shui_markup() {
       text="${text#\{}"
       continue
     fi
-    if [[ "$text" == (#b)(success|warning|error|info|muted|bold|prod|pill):(*) ]]; then
+    if [[ "$text" == (#b)(success|warning|error|info|muted|secondary|bold|strong|prod|pill):(*) ]]; then
       name=$match[1] rest=$match[2] body="" ok=0
       while [[ "$rest" == *'}'* ]]; do
         body+="${rest%%\}*}"
@@ -77,6 +87,9 @@ _shui_markup() {
           # no colour or no Nerd Font to draw them with.
           if _shui_markup_plain || [[ -z "${SHUI_ICON_PL_CAP_LEFT:-}" ]]; then
             name="" body="[$body]"
+          elif (( ${_shui_pill_quiet:-0} )); then
+            [[ "$name" == prod ]] && name=quiet_prod || name=quiet_pill
+            pad=2
           else
             pad=2
           fi
@@ -131,7 +144,14 @@ _shui_markup() {
       error)   token="$SHUI_COLOR_ERROR" ;;
       info)    token="$SHUI_COLOR_INFO" ;;
       muted)   token="$SHUI_COLOR_MUTED" ;;
+      secondary) token="$SHUI_COLOR_SECONDARY" ;;
       bold)    token="$SHUI_BOLD" ;;
+      strong)  token="${SHUI_BOLD}${SHUI_COLOR_TEXT}" ;;
+      quiet_prod|quiet_pill)
+        token="${SHUI_BOLD}${SHUI_COLOR_TEXT}"
+        [[ "${seg_style[i]}" == quiet_pill ]] && token="$SHUI_COLOR_MUTED"
+        out+="${SHUI_RESET} ${token}${seg_text[i]}${SHUI_RESET} ${base}"
+        continue ;;
       prod|pill)
         _shui_markup_pill_sgr
         out+="${SHUI_RESET}${_SHUI_PILL_SGR[${seg_style[i]}_cap]}${SHUI_ICON_PL_CAP_LEFT}"
@@ -378,7 +398,9 @@ _shui_list_render_columns() {
       printf '\033[2K\r  %s%s%s %s %s\n' \
         "$SHUI_COLOR_ACCENT" "$pointer" "$SHUI_RESET" "$check" "${reply[1]}"
     else
+      local -i _shui_pill_quiet=1
       _shui_columns_line "${col_rows[$i]}" "" ""
+      _shui_pill_quiet=0
       printf '\033[2K\r  %s %s %s\n' "$blank" "$check" "${reply[1]}"
     fi
     drawn+=($(( prefix_w + reply[2] )))
