@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ## [1.19.0] — 2026-12-23
 
-Follows the CLI design system v0.5.0.
+Follows the CLI design system v0.5.1.
 
 ### 🎨 Design
 
