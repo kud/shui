@@ -139,9 +139,10 @@ _t_section "multiselect: a short list, byte for byte"
 items=(a b$'\t'hint c)
 _pty 10 60 "$_ms" "$_HIDE" j ' ' $'\e[B' ' ' $'\n'
 _want="Pick ↑↓/jk move · space toggle · a all · enter confirm · q cancel"$'\n'
-# Each frame: the cursor row, then the three boxes. The pointer marks the
-# cursor row; every other row carries a blank of the same width.
-for _f in "1 . . ." "2 . . ." "2 . # ." "3 . # ." "3 . # #"; do
+# Each frame: the cursor row, then the three ticks. The pointer marks the
+# cursor row; every other row carries a blank of the same width. Ticks are
+# o and * in ASCII (spec v0.5.0: circles, never boxes).
+for _f in "1 o o o" "2 o o o" "2 o * o" "3 o * o" "3 o * *"; do
   [[ "$_want" == *$_HIDE* ]] && _want+=$'\e[3A'
   _f=(${=_f})
   _ptr=(" " " " " ")
@@ -160,8 +161,8 @@ items=(alpha beta gamma)
 _pty 10 40 "$_ms" "$_HIDE" j $'\n'
 _frame=${${_PTY#*$_HIDE}%%<<rc=*}
 _frame=${_frame##*$'\e[3A'}
-assert_contains "pointer on the cursor row"   "  > . beta"  "$_frame"
-assert_contains "no pointer on another row"   "    . alpha" "$_frame"
+assert_contains "pointer on the cursor row"   "  > o beta"  "$_frame"
+assert_contains "no pointer on another row"   "    o alpha" "$_frame"
 _lines=("${(@f)_frame}")
 assert_eq "exactly one pointer in the frame" "1" "${#${(@M)_lines:#*\> *}}"
 
@@ -169,7 +170,7 @@ _t_section "multiselect: ticks and cursor survive SHUI_ICONS=none"
 
 # `none` blanks the box and pointer tokens; a list drawn from them showed no
 # state at all. zpty runs a copy of this shell, so blanking them here is `none`.
-_none='SHUI_ICON_SQUARE= SHUI_ICON_SQUARE_EMPTY= SHUI_ICON_POINTER=; '
+_none='SHUI_ICON_CIRCLE= SHUI_ICON_CIRCLE_EMPTY= SHUI_ICON_POINTER=; '
 _pty 10 40 "$_none$_ms" "$_HIDE" ' ' j $'\n'
 _frame=${${_PTY#*$_HIDE}%%<<rc=*}
 _frame=${_frame##*$'\e[3A'}
@@ -264,7 +265,7 @@ _out=${${_PTY#*$_HIDE}%%<<rc=*}
 assert_contains "the ids come back, not the cells" "<<rc=0>><<out=pkg-a,pkg-c>>" "$_PTY"
 assert_contains "the key line is the caller's"      "space tick · enter build · q later" "$_PTY"
 assert_contains "the header sits over the columns"  "!  name" "$_out"
-assert_contains "cells are laid out in columns"     "  > # *  gamma-with-a-rather-long-name" "$_out"
+assert_contains "cells are laid out in columns"     "  > * *  gamma-with-a-rather-long-name" "$_out"
 assert_contains "a right-aligned column"            "   2.0.0 -> 3.0.0  MAJOR" "$_out"
 assert_not_contains "no markup reaches the screen"  "{success:" "$_out"
 assert_not_contains "ids are never drawn"           "pkg-" "$_out"

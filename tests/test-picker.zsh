@@ -118,8 +118,10 @@ _TTY_ENV=""
 _cl=$'\uE0B6' _cr=$'\uE0B4'
 assert_contains "prod: an orange pill, rounded caps, bold black prod" \
   $'\e[38;5;208m'"${_cl}"$'\e[48;5;208m\e[1;38;5;16mprod\e[0m\e[38;5;208m'"${_cr}" "$_RAW"
-assert_contains "qa: a grey pill, the same shape, white text" \
-  $'\e[38;5;240m'"${_cl}"$'\e[48;5;240m\e[38;5;231mqa\e[0m\e[38;5;240m'"${_cr}" "$_RAW"
+# Off the cursor a pill drops its fill (spec v0.5.0: no solid pills on adjacent
+# rows): {pill:} is muted text, padded by a space either end to the pill's width.
+assert_contains "qa, off the cursor: muted text, no fill" $'\e[0m \e[38;5;247mqa\e[0m ' "$_RAW"
+assert_not_contains "qa, off the cursor: no grey fill" $'\e[48;5;240m' "$_RAW"
 assert_not_contains "no uppercase PROD block any more" "PROD" "$_RAW"
 assert_eq "pills: each cap is one cell, Stripe and Acme still line up" "$(_col_of Stripe)" "$(_col_of Acme)"
 
@@ -200,7 +202,7 @@ for _f in "${_FRAMES[@]}"; do [[ "$(_rows_to_rule "$_f")" == "$_r1" ]] || _same=
 assert_eq "the pane is pinned: same row in every frame" 1 $_same
 assert_eq "it sits at the bottom of the body: 14 rows down, its last line on the body's last but one" 14 "$_r1"
 assert_contains "the live count goes to the screen's footer bar" $'\e[24;1H' "$_RAW"
-assert_contains "the footer bar carries it" "enter rotate 1" "$_RAW"
+assert_contains "the footer bar carries it" "enter rotate 1" "$(strip_ansi "$_RAW")"
 assert_contains "the picker returns inside the screen" "<<rc=0>><<out=E1>>" "$_RAW"
 assert_not_contains "no key hint line inside the screen: the bar has the keys" "space toggle" "$_RAW"
 

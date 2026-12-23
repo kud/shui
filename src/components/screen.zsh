@@ -395,16 +395,22 @@ _shui_screen_draw() {
 # One full-width row: the left text, then the right text against the right edge,
 # the right one cut first when both do not fit. A solid bar in colour; without
 # colour, plain text, the title in bold.
+#
+# Text on the bar takes the spec's bar pair (v0.5.0, system.md Bars), which
+# reach 4.5:1 on track 236 where dim 245 does not: the title in bar, bold; on the
+# right, a step indicator, the step marked ▸ in bar and the rest in barMuted; in
+# the footer, each key hint ("key words", hints two spaces apart) has its key in
+# bar and its words in barMuted.
 _shui_screen_bar() {
   local -i row=$1 cols=$_SHUI_SCREEN_COLS room gap
-  local kind="$4" left right REPLY bg="" fg="" dim="" lead="" reset=$'\e[0m'
+  local kind="$4" left right REPLY bg="" fg="" quiet="" lead="" reset=$'\e[0m'
   _shui_plain "$2"; left="$REPLY"
   _shui_plain "$3"; right="$REPLY"
 
   if (( _SHUI_COLOR_DEPTH > 0 )); then
     bg=$(_shui_bg_color "48;5;236" "100")
-    fg=$'\e[38;5;252m'
-    dim=$'\e[38;5;245m'
+    fg=$SHUI_COLOR_BAR
+    quiet=$SHUI_COLOR_BAR_MUTED
   fi
   [[ "$kind" == title ]] && lead=$'\e[1m'
 
@@ -420,9 +426,57 @@ _shui_screen_bar() {
   gap=$(( cols - 2 - ${(m)#left} - ${(m)#right} ))
   (( gap < 0 )) && gap=0
 
-  printf '\e[%d;1H\e[0m%s %s%s%s%s%*s%s%s%s %s' $row \
-    "$bg$fg" "$lead" "$left" "$reset" "$bg$fg" $gap "" "$dim" "$right" "$fg" "$reset" \
+  local painted_left painted_right
+  if [[ "$kind" == footer ]]; then
+    _shui_screen_bar_hints "$left" "$bg" "$fg" "$quiet"; painted_left=$REPLY
+  else
+    painted_left="$bg$fg$lead$left$reset$bg$fg"
+  fi
+  _shui_screen_bar_steps "$right" "$bg" "$fg" "$quiet"; painted_right=$REPLY
+
+  printf '\e[%d;1H\e[0m%s %s%s%*s%s%s %s' $row \
+    "$bg$fg" "$painted_left" "$bg$fg" $gap "" "$painted_right" "$bg$fg" "$reset" \
     >&$_SHUI_SCREEN_FD
+}
+
+# _shui_screen_bar_hints <text> <bg> <bar> <barMuted> — key hints, two spaces
+# apart, each "key words": the key in bar, the words in barMuted. Sets REPLY.
+_shui_screen_bar_hints() {
+  emulate -L zsh
+  setopt extended_glob
+  local text="$1" bg="$2" key="$3" word="$4" out="" hint
+  local before
+  while [[ -n "$text" ]]; do
+    before=$text
+    if [[ "$text" == (#b)([^ ]##)(*) ]]; then
+      hint=$match[1] text=$match[2]
+      out+="$bg$key$hint"
+    fi
+    if [[ "$text" == (#b)(( [^ ]##)##)(*) ]]; then
+      out+="$bg$word$match[1]"
+      text=$match[3]
+    fi
+    if [[ "$text" == (#b)(  ##)(*) ]]; then
+      out+="$bg$word$match[1]"
+      text=$match[2]
+    fi
+    [[ "$text" == "$before" ]] && { out+="$bg$word$text"; break; }
+  done
+  REPLY=$out
+}
+
+# _shui_screen_bar_steps <text> <bg> <bar> <barMuted> — a step indicator, steps
+# " · " apart: the one holding ▸ in bar, the others in barMuted. Sets REPLY.
+_shui_screen_bar_steps() {
+  local text="$1" bg="$2" on="$3" off="$4" out="" step
+  local -a steps=("${(@s: · :)text}")
+  local -i i
+  for (( i = 1; i <= ${#steps}; i++ )); do
+    step=${steps[i]}
+    (( i > 1 )) && out+="$bg$off · "
+    if [[ "$step" == *▸* ]]; then out+="$bg$on$step"; else out+="$bg$off$step"; fi
+  done
+  REPLY=$out
 }
 
 # Clears from the cursor down. \e[J reaches past a scroll region to the last row,

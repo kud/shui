@@ -4,6 +4,27 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.19.0] — 2026-12-23
+
+Follows the CLI design system v0.5.0.
+
+### 🎨 Design
+
+- `warning` moves from 214 to 220 (bright yellow, 11, at 16 colours), so it no longer reads as the accent orange: the two were 8.7 L\* apart and shared index 3 at 16 colours.
+- A list's rows off the cursor no longer fill their pills: stacked fills merged into one slab. `{prod:…}` there is its text in bold and `{pill:…}` its text in `muted`, padded to the pill's width so the column holds still; the cursor row keeps the fill.
+- Multiselect ticks are `●` (success) and `○` (muted) instead of `■` and `□`; ASCII draws `*` and `o`.
+
+### ♿ Accessibility
+
+- Full-screen bars use the spec's bar pair on track 236: the title, every key and the current step (marked `▸`) in `bar` 252, the words between keys and the other steps in `barMuted` 247. The right side was 245, 3.8:1 on the bar; 247 is 4.9:1.
+
+### ✨ Features
+
+- `{strong:text}`: inked bold, opt-in. Bold with the `text` role's real foreground (`38;5;252`, `37` at 16 colours, never `39`), so a terminal's own bold colour does not repaint it. `{bold:…}` and every existing bold are unchanged.
+- `{secondary:text}` paints the `secondary` role (250), and `SHUI_COLOR_TEXT`, `SHUI_COLOR_BAR` and `SHUI_COLOR_BAR_MUTED` come with the new roles.
+
+---
+
 ## [1.18.1] — 2026-12-20
 
 ### ♿ Accessibility

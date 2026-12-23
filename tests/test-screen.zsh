@@ -119,6 +119,21 @@ _out=$(strip_ansi "$(_shui_screen "Screen Title" --label "custom-label" -- print
 assert_contains "screen uses --label in timing line" "custom-label" "$_out"
 
 # ---------------------------------------------------------------------------
+# Bar text: the spec's bar pair (v0.5.0)
+# ---------------------------------------------------------------------------
+_t_section "bar: keys in bar, words in barMuted; the current step in bar"
+
+_bh() { local REPLY; _shui_screen_bar_hints "$1" "" K W; print -r -- "$REPLY"; }
+assert_eq "each hint: key, then its words" "K↑↓W moveW  KescW quit" "$(_bh '↑↓ move  esc quit')"
+assert_eq "words of several parts stay together" "KaW all in group" "$(_bh 'a all in group')"
+assert_eq "a trailing space ends the loop" "KxW " "$(_bh 'x ')"
+_bs() { local REPLY; _shui_screen_bar_steps "$1" "" ON OFF; print -r -- "$REPLY"; }
+assert_eq "the step marked ▸ is on, the rest off" "ON▸ 1 pickOFF · OFF2 rotate" "$(_bs '▸ 1 pick · 2 rotate')"
+_bc() { SHUI_THEME=default SHUI_ICONS=nerd TERM=xterm-256color FORCE_COLOR=1 zsh -fc "source '${SHUI_DIR}/shui.zsh'; print -r -- \$$1" | cat -v; }
+assert_eq "bar is 252" "^[[38;5;252m" "$(_bc SHUI_COLOR_BAR)"
+assert_eq "barMuted is 247" "^[[38;5;247m" "$(_bc SHUI_COLOR_BAR_MUTED)"
+
+# ---------------------------------------------------------------------------
 # Results
 # ---------------------------------------------------------------------------
 _t_results || exit 1

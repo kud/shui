@@ -99,7 +99,7 @@ _assert_clean "exit 1"
 assert_eq "exit 1: the script's own status" 1 "$_CODE"
 assert_contains "exit 1: the body is printed inside the region" $'\e[3;10r\e[3;1Hin the body' "$_RAW"
 assert_contains "exit 1: the title bar" "Rotate secrets" "$_RAW"
-assert_contains "exit 1: the right side of the top bar" "1 pick · 2 rotate" "$_RAW"
+assert_contains "exit 1: the right side of the top bar" "1 pick · 2 rotate" "$(strip_ansi "$_RAW")"
 assert_contains "exit 1: the footer on the last row" $'\e[12;1H' "$_RAW"
 
 # ---------------------------------------------------------------------------

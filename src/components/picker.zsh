@@ -331,7 +331,10 @@ _shui_picker_render() {
         [[ "${pk_g_mode[pk_row_group[k]]}" == done ]] && base="$SHUI_COLOR_MUTED"
         flexbase="$base"
         (( i == pk_cur )) && flexbase="$SHUI_BOLD"
+        # Off the cursor a pill drops its fill: stacked fills merge into one slab.
+        local -i _shui_pill_quiet=$(( i != pk_cur ))
         _shui_columns_line "${col_rows[k]}" "$base" "$flexbase"
+        _shui_pill_quiet=0
         if (( i == pk_cur )); then
           printf '\033[2K\r  %s%s%s %s %s\n' "$SHUI_COLOR_ACCENT" "$pointer" "$SHUI_RESET" "$check" "${reply[1]}"
         else

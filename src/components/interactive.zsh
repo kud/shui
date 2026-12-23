@@ -188,15 +188,16 @@ _shui_list_window() {
   reply=($top $height $marker)
 }
 
-# The state glyphs a list draws: pointer, ticked box, unticked box. A checkbox
+# The state glyphs a list draws: pointer, ticked, unticked. Ticks are ● and ○
+# (spec v0.5.0, system.md Focus), never boxes. A tick
 # and a cursor are state, not decoration, so an icon set that blanks them
 # (`none`) must not blank the state: each empty token falls back to ASCII, and
-# the two boxes are padded to one width so a tick never shifts its row.
+# the two ticks are padded to one width so a tick never shifts its row.
 # Sets reply=(pointer ticked unticked).
 _shui_list_glyphs() {
   emulate -L zsh
   local pointer="${SHUI_ICON_POINTER:->}"
-  local on="${SHUI_ICON_SQUARE:-[x]}" off="${SHUI_ICON_SQUARE_EMPTY:-[ ]}"
+  local on="${SHUI_ICON_CIRCLE:-[x]}" off="${SHUI_ICON_CIRCLE_EMPTY:-[ ]}"
   local -i gap=$(( ${(m)#on} - ${(m)#off} ))
   local _sp=""
   if (( gap > 0 )); then
@@ -245,7 +246,7 @@ _shui_list_render() {
   local -i glyph_w=${(m)#pointer}
   # Multi mode marks the cursor with the same pointer column as radio: colour
   # alone disappears under `plain` and fails anyone who cannot tell the hues
-  # apart. So a multi row is "  ❯ ■ label", the pointer blank off the cursor.
+  # apart. So a multi row is "  ❯ ● label", the pointer blank off the cursor.
   if [[ "$mode" == multi ]]; then
     glyph_w=$(( ${(m)#pointer} + 1 + ${(m)#on} ))
   fi
