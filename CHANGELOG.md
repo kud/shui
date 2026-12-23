@@ -11,7 +11,7 @@ Follows the CLI design system v0.5.0.
 ### 🎨 Design
 
 - `warning` moves from 214 to 220 (bright yellow, 11, at 16 colours), so it no longer reads as the accent orange: the two were 8.7 L\* apart and shared index 3 at 16 colours.
-- A list's rows off the cursor no longer fill their pills: stacked fills merged into one slab. `{prod:…}` there is its text in bold and `{pill:…}` its text in `muted`, padded to the pill's width so the column holds still; the cursor row keeps the fill.
+- A list's rows off the cursor no longer fill their pills: stacked fills merged into one slab. `{prod:…}` there is its text in inked bold (as `{strong:…}`, white 252, so a terminal's bold colour cannot turn it into a second accent) and `{pill:…}` its text in `muted`, padded to the pill's width so the column holds still; the cursor row keeps the fill.
 - Multiselect ticks are `●` (success) and `○` (muted) instead of `■` and `□`; ASCII draws `*` and `o`.
 
 ### ♿ Accessibility

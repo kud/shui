@@ -31,7 +31,9 @@ typeset -gi _SHUI_PANE_MAX=6
 #                  Both keep the text as written and count each cap as 1 cell.
 #                  With _shui_pill_quiet set (a list's rows off the cursor), a
 #                  pill drops its fill (spec v0.5.0, pill: no solid pills on
-#                  adjacent rows): {prod:} is the text bold, {pill:} the text
+#                  adjacent rows): {prod:} is the text in inked bold, as
+#                  {strong:}, so a terminal's bold colour cannot make it look
+#                  like the accent; {pill:} the text
 #                  muted, each padded by a space either end to the same width.
 #   {{  }}         a literal { (anywhere) or } (inside a span; outside one a }
 #                  is always literal)
@@ -146,7 +148,7 @@ _shui_markup() {
       bold)    token="$SHUI_BOLD" ;;
       strong)  token="${SHUI_BOLD}${SHUI_COLOR_TEXT}" ;;
       quiet_prod|quiet_pill)
-        token="$SHUI_BOLD"
+        token="${SHUI_BOLD}${SHUI_COLOR_TEXT}"
         [[ "${seg_style[i]}" == quiet_pill ]] && token="$SHUI_COLOR_MUTED"
         out+="${SHUI_RESET} ${token}${seg_text[i]}${SHUI_RESET} ${base}"
         continue ;;

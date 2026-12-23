@@ -47,7 +47,7 @@ assert_contains "{strong:} at 256 colours: 38;5;252" "38;5;252" "$(_st)"
 assert_not_contains "{strong:} never falls back to 39" "[39m" "$(_st)"
 # Off the cursor a pill drops its fill: stacked fills merge into one slab.
 _mq() { local -a reply; local -i _shui_pill_quiet=1; _shui_markup "$@"; print -r -- "${reply[1]}|${reply[2]}"; }
-assert_eq "quiet {prod:}: bold text, same width" "${Z} ${B}PROD${Z} |6" "$(_mq '{prod:PROD}')"
+assert_eq "quiet {prod:}: inked bold, same width" "${Z} ${B}${SHUI_COLOR_TEXT}PROD${Z} |6" "$(_mq '{prod:PROD}')"
 assert_eq "quiet {pill:}: muted text, same width" "${Z} ${D}QA${Z} |4" "$(_mq '{pill:QA}')"
 
 _t_section "_shui_markup: escapes and literal braces"
