@@ -95,7 +95,9 @@ _shui_role_sgr() {
     REPLY=$'\e['"${layer};5;${c256}m"
   else
     local -i base=$(( layer == 38 ? 30 : 40 )) index=$c16
-    (( index >= 8 )) && (( base += 60, index -= 8 ))
+    if (( index >= 8 )); then
+      base=$(( base + 60 )) index=$(( index - 8 ))
+    fi
     REPLY=$'\e['"$(( base + index ))m"
   fi
 }
@@ -117,7 +119,9 @@ _shui_theme_roles() {
       REPLY=$'\e[38;5;'"${SHUI_SPEC_INK256[$name]}m"
     elif (( depth > 0 )); then
       local -i index=${SHUI_SPEC_INK16[$name]} base=30
-      (( index >= 8 )) && (( base += 60, index -= 8 ))
+      if (( index >= 8 )); then
+        base=$(( base + 60 )) index=$(( index - 8 ))
+      fi
       REPLY=$'\e['"$(( base + index ))m"
     fi
     typeset -g "SHUI_INK_${(U)name}=$REPLY"
