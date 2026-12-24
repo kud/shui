@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.19.1] — 2026-12-24
+
+### 🐛 Fixes
+
+- Scripts running `set -e` load shui again: since 1.17.0 they stopped in a colour terminal, with no message, before their first line of output.
+
+---
+
 ## [1.19.0] — 2026-12-23
 
 Follows the CLI design system v0.5.2.
