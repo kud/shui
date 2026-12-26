@@ -142,6 +142,7 @@ _shui() {
           local -a subs=(
             'start:draw the title and announce the steps'
             'step:run a command as one step'
+            'skip:mark a step not run mid-run'
             'note:text on the rail'
             'raw:output of another program, untouched'
             'plan:replace the steps still to come'
