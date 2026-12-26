@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.20.0] — 2026-12-26
+
+### ✨ Features
+
+- `shui timeline skip [--id=<id>] [--reason=<reason>] <label>`: record a step skipped mid-run (`·` in Unicode, `-` in ASCII), consuming its pending id/label and packing consecutive skipped steps without a blank rail line (`kud/shui#48`, aligned with `kud/cli-design-system#17`).
+
+---
+
 ## [1.19.1] — 2026-12-24
 
 ### 🐛 Fixes
