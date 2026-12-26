@@ -446,11 +446,50 @@ shui timeline end done Ok >/dev/null
 _t_section "state"
 # ---------------------------------------------------------------------------
 
-for _sub in step plan note raw confirm secret end; do
+for _sub in step skip plan note raw confirm secret end; do
   _out=$(shui timeline $_sub x -- true 2>&1); _code=$?
   assert_eq "$_sub with no timeline open: exit 1" 1 $_code
   assert_contains "$_sub with no timeline open says so" "no timeline is open" "$_out"
 done
+
+# ---------------------------------------------------------------------------
+_t_section "mid-run skip"
+# ---------------------------------------------------------------------------
+
+_out=$(
+  shui timeline start "Sync" --steps="a:Check|b:Upload|c:Verify|d:Cleanup"
+  shui timeline step "Checked" --id=a -- true
+  shui timeline skip "Upload" --id=b --reason="already up to date"
+  shui timeline skip "Verify" --id=c
+  shui timeline step "Cleaned up" --id=d -- true
+  shui timeline end done "Synced."
+)
+_expected=$'┌  Sync\n│\n✓  done       Checked\n│\n-  not run    Upload · already up to date\n-  not run    Verify\n│\n✓  done       Cleaned up\n│\n✓  done       Synced.'
+assert_eq "mid-run skip packs consecutive entries, consumes pending ids, and continues" "$_expected" "$_out"
+
+_out=$(
+  _SHUI_ICONS=ascii
+  shui timeline start "Sync"
+  shui timeline skip "Upload" --reason="offline"
+  shui timeline end done "Done."
+)
+assert_contains "mid-run skip uses ASCII dash separator in ascii mode" "-  not run    Upload - offline" "$_out"
+
+_out=$(
+  shui timeline start "Sync" --steps="a:First|b:Second"
+  shui timeline skip "First" --id=a
+  shui timeline end stopped "Stopped."
+)
+_expected=$'┌  Sync\n│\n-  not run    First\n-  not run    Second\n│\n✗  stopped    Stopped.'
+assert_eq "mid-run skip packs with trailing pending skipped entries on end" "$_expected" "$_out"
+
+_out=$(shui timeline start T >/dev/null; shui timeline skip 2>&1; print -r -- "rc=$?"; shui timeline end done Ok >/dev/null)
+assert_contains "skip with no label returns 1 and prints usage" "Usage: shui timeline skip" "$_out"
+assert_contains "skip with no label exits 1" "rc=1" "$_out"
+
+_out=$(shui timeline start T >/dev/null; shui timeline skip --bogus X 2>&1; print -r -- "rc=$?"; shui timeline end done Ok >/dev/null)
+assert_contains "skip with unknown option returns 1" "unknown option '--bogus'" "$_out"
+assert_contains "skip with unknown option exits 1" "rc=1" "$_out"
 
 trap 'print theirs' INT
 shui timeline start T >/dev/null; shui timeline start T2 >/dev/null; shui timeline end done Ok >/dev/null
@@ -483,8 +522,8 @@ assert_eq "none after it, interrupted or not" 0 $#_left
 _t_section "quiet"
 # ---------------------------------------------------------------------------
 
-_out=$(SHUI_QUIET=1; shui timeline start T; shui timeline step X -- zsh -c 'print ran >'$_TMP'/ran; exit 5'; print $?; shui timeline confirm Q; print $?; shui timeline plan "a:A"; print $?; shui timeline secret S; print $?)
-assert_eq "steps run and keep their code; a question is not a yes" $'5\n2\n0\n2' "$_out"
+_out=$(SHUI_QUIET=1; shui timeline start T; shui timeline step X -- zsh -c 'print ran >'$_TMP'/ran; exit 5'; print $?; shui timeline skip Y; print $?; shui timeline confirm Q; print $?; shui timeline plan "a:A"; print $?; shui timeline secret S; print $?)
+assert_eq "steps run and keep their code; a question is not a yes" $'5\n0\n2\n0\n2' "$_out"
 assert_eq "the command really ran" ran "$(<$_TMP/ran)"
 
 # ---------------------------------------------------------------------------

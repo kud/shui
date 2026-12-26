@@ -43,9 +43,9 @@ _shui_timeline() {
 
   case "$sub" in
     start) _shui_timeline_start "$@"; return ;;
-    step|plan|note|raw|confirm|secret|end) ;;
+    step|skip|plan|note|raw|confirm|secret|end) ;;
     *)
-      printf "shui timeline: unknown subcommand '%s'\nUsage: shui timeline start|step|plan|note|raw|confirm|secret|end\n" "$sub" >&2
+      printf "shui timeline: unknown subcommand '%s'\nUsage: shui timeline start|step|skip|plan|note|raw|confirm|secret|end\n" "$sub" >&2
       return 1 ;;
   esac
 
@@ -255,6 +255,41 @@ _shui_timeline_consume() {
   (( at <= ${#_SHUI_TIMELINE_PENDING} )) || return 0
   _SHUI_TIMELINE_PENDING[$at]=()
   _SHUI_TIMELINE_PENDING_IDS[$at]=()
+}
+
+# A step marked not run mid-run, while the timeline keeps going. Consumes any
+# matching announced step from the pending plan; consecutive skipped entries
+# pack without a blank rail line.
+_shui_timeline_skip() {
+  emulate -L zsh
+
+  local label="" id="" reason="" arg REPLY
+  local -i literal=0
+  for arg in "$@"; do
+    (( literal )) && { label="$arg"; continue; }
+    case "$arg" in
+      --)          literal=1 ;;
+      --id=*)      id="${arg#--id=}" ;;
+      --reason=*)  reason="${arg#--reason=}" ;;
+      --*)         printf "shui timeline skip: unknown option '%s'\n" "$arg" >&2; return 1 ;;
+      *)           label="$arg" ;;
+    esac
+  done
+  if [[ -z "$label" ]]; then
+    printf 'Usage: shui timeline skip [--id=<id>] [--reason=<reason>] <label>\n' >&2
+    return 1
+  fi
+
+  local -A glyph
+  local -a reply
+  _shui_timeline_glyphs
+  _shui_timeline_cols
+  _shui_timeline_consume "$id" "$label"
+  if [[ -n "$reason" ]]; then
+    _shui_timeline_entry skipped "$label ${glyph[dot]} $reason"
+  else
+    _shui_timeline_entry skipped "$label"
+  fi
 }
 
 
