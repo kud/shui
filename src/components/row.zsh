@@ -23,7 +23,8 @@
 # has room to stay on one line; and a detail column left with less than 16
 # columns gives up its place, the detail going under the name too. A pipe has
 # no width and is never wrapped. `--width=N` names the width instead of asking
-# the terminal.
+# the terminal. `--detail=variant` paints the detail in the variant's colour,
+# for a row whose detail is the news rather than its context.
 #
 # Each variant's *word* carries the meaning — "added" vs "differs" — so a row
 # still reads with colour stripped, piped, or unseen. Colour only reinforces.
@@ -31,7 +32,7 @@
 _shui_row() {
   emulate -L zsh
   local tag_width=9 name_width=28
-  local -i cols=-1
+  local -i cols=-1 loud=0
   local -a args=() fixes=()
 
   while [[ $# -gt 0 ]]; do
@@ -39,6 +40,13 @@ _shui_row() {
       --tag-width=*)  tag_width="${1#--tag-width=}";  shift ;;
       --name-width=*) name_width="${1#--name-width=}"; shift ;;
       --fix=*)        fixes+=("${1#--fix=}"); shift ;;
+      --detail=*)
+        case "${1#--detail=}" in
+          variant) loud=1 ;;
+          muted)   loud=0 ;;
+          *) echo "shui: row: --detail is variant or muted, got '${1#--detail=}'" >&2; return 1 ;;
+        esac
+        shift ;;
       --width=*)
         if [[ "${1#--width=}" != <1-> ]]; then
           echo "shui: row: --width needs a number, got '${1#--width=}'" >&2
@@ -62,6 +70,10 @@ _shui_row() {
     muted)   color="$SHUI_COLOR_MUTED"   ;;
     *) echo "shui: unknown row variant '${variant}'" >&2; return 1 ;;
   esac
+
+  # The detail is context, so muted, unless the caller says it is the news.
+  local detail_color="$SHUI_COLOR_MUTED"
+  (( loud )) && detail_color="$color"
 
   if (( cols < 0 )); then _shui_cols_of 1; cols=$REPLY; fi
   [[ "${_SHUI_ICONS:-}" == ascii ]] && arrow='->'
@@ -98,15 +110,15 @@ _shui_row() {
       "$color" "$tag_width" "$tag" "$SHUI_RESET" \
       "$SHUI_BOLD" "$name" "$SHUI_RESET"
     for line in "${lines[@]}"; do
-      printf '%*s%s%s%s\n' "$name_x" "" "$SHUI_COLOR_MUTED" "$line" "$SHUI_RESET"
+      printf '%*s%s%s%s\n' "$name_x" "" "$detail_color" "$line" "$SHUI_RESET"
     done
   else
     printf '  %s%-*s%s %s%-*s%s %s%s%s\n' \
       "$color" "$tag_width" "$tag" "$SHUI_RESET" \
       "$SHUI_BOLD" "$name_width" "$name" "$SHUI_RESET" \
-      "$SHUI_COLOR_MUTED" "${lines[1]}" "$SHUI_RESET"
+      "$detail_color" "${lines[1]}" "$SHUI_RESET"
     for line in "${lines[@]:1}"; do
-      printf '%*s%s%s%s\n' "$detail_x" "" "$SHUI_COLOR_MUTED" "$line" "$SHUI_RESET"
+      printf '%*s%s%s%s\n' "$detail_x" "" "$detail_color" "$line" "$SHUI_RESET"
     done
   fi
 

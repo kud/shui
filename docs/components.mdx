@@ -274,7 +274,10 @@ arrow, and may be given more than once. A fix that starts with `run: ` is a
 command: the arrow and the verb are muted and the command stays bright, so it
 is the part you read and copy, and it is never broken across lines: a fix in
 words wraps, a command does not. `--width=N` names the terminal's width instead
-of asking it.
+of asking it. `--detail=variant` paints the detail in the variant's colour
+instead of muted: for a row whose detail is the news (`missing`, `3 of 9 not
+backed up`) rather than its context. The glyph or word in the tag still carries
+the state; the colour only repeats it.
 
 ```zsh
 for key in API_TOKEN DB_HOST CACHE_URL SMTP_KEY; do

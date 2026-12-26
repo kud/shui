@@ -144,15 +144,40 @@ assert_eq "a pipe draws the wide form" \
   "  ! Git identity   missing
                    → run: acme identity" "$out"
 
-out="$(shui row --width=120 --tag-width=1 --name-width=14 warning ! Vault stale --fix='run: acme backup')"
-assert_contains "the command is left bright, after a muted arrow and verb" \
-  "→ run: ${SHUI_RESET}acme backup" "$out"
-
 out="$(strip_ansi "$(shui row --width=120 --tag-width=1 --name-width=14 warning ! Repos '2 unpushed' --fix='acme status --repos' --fix='then push them')")"
 assert_eq "each fix takes its own line" \
   "  ! Repos          2 unpushed
                    → acme status --repos
                    → then push them" "$out"
+
+# ---------------------------------------------------------------------------
+_t_section "the detail as the news"
+# ---------------------------------------------------------------------------
+
+# The suite draws plain; colour needs a shell of its own that is told to paint.
+# Each call prints MUTED, WARNING, ERROR and RESET on its first line, so the
+# assertions name the roles and not their codes.
+_painted() {
+  env -u NO_COLOR -u SHUI_THEME FORCE_COLOR=1 TERM=xterm-256color zsh -fc \
+    "source ${(q)SHUI_DIR}/shui.zsh; print -r -- \"\$SHUI_COLOR_MUTED|\$SHUI_COLOR_WARNING|\$SHUI_COLOR_ERROR|\$SHUI_RESET\"; $1"
+}
+_roles() { local -a c=("${(@s:|:)${1%%$'\n'*}}"); MUTED=$c[1] WARNING=$c[2] ERROR=$c[3] RESET=$c[4] }
+
+out="$(_painted 'shui row warning ! Vault stale')"; _roles "$out"
+[[ -n "$MUTED" && -n "$WARNING" && "$MUTED" != "$WARNING" ]] \
+  && _t_pass "the painted shell has colours to tell apart" || _t_fail "the painted shell has colours to tell apart"
+assert_contains "a detail is muted" "${MUTED}stale" "$out"
+out="$(_painted 'shui row --detail=variant warning ! Vault stale')"
+assert_contains "--detail=variant paints it in the variant's colour" "${WARNING}stale" "$out"
+assert_not_contains "and no longer muted" "${MUTED}stale" "$out"
+out="$(_painted "shui row --detail=variant --width=40 --tag-width=1 --name-width=14 error x Vault 'three of them are not in the vault at all'")"
+assert_contains "a wrapped line keeps the colour" "${ERROR}in the vault at all" "$out"
+out="$(_painted "shui row --width=120 --tag-width=1 --name-width=14 warning ! Vault stale --fix='run: acme backup'")"
+assert_contains "a command is left bright, after a muted arrow and verb" "${MUTED}→ run: ${RESET}acme backup" "$out"
+assert_eq "the text is the same either way" \
+  "$(strip_ansi "$(shui row warning ! Vault stale)")" "$(strip_ansi "$(shui row --detail=variant warning ! Vault stale)")"
+shui row --detail=loud warning ! Vault stale >/dev/null 2>&1
+[[ $? -ne 0 ]] && _t_pass "--detail wants variant or muted" || _t_fail "--detail wants variant or muted"
 
 # ---------------------------------------------------------------------------
 _t_section "narrow form"
