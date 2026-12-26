@@ -120,8 +120,9 @@ _shui_row() {
     [[ "$fix" == run:\ * ]] && verb="run: " tone="" fix="${fix#run: }"
     lead=$(( fix_x + ${#arrow} + 1 + ${#verb} ))
     lines=("$fix")
-    if (( cols )); then
-      # No line below to give way to: a fix wraps in whatever room is left.
+    # A command is never broken: it is there to be copied. Words wrap, and with
+    # no line below to give way to, in whatever room is left.
+    if (( cols )) && [[ -z "$verb" ]]; then
       _shui_timeline_wrap $(( cols - lead > 8 ? cols - lead : 8 )) "$fix"
       lines=("${reply[@]}")
     fi

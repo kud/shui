@@ -120,7 +120,7 @@ assert_eq "a detail that fits is the line it always was" \
 
 for w in 80 45 24; do
   widest=0
-  for line in "${(@f)$(strip_ansi "$(shui row --width=$w --tag-width=1 --name-width=14 warning ! Vault "$long" --fix="run: acme status --verify-everything-there-is")")}"; do
+  for line in "${(@f)$(strip_ansi "$(shui row --width=$w --tag-width=1 --name-width=14 warning ! Vault "$long" --fix="see what acme status says once everything there is has been verified")")}"; do
     (( ${#line} > widest )) && widest=${#line}
   done
   (( widest <= w )) && _t_pass "no line runs past $w columns" \
@@ -186,10 +186,15 @@ out="$(strip_ansi "$(shui row --width=30 --tag-width=1 --name-width=14 success +
 assert_eq "a detail that fits stays beside its name at any width" \
   "  + Repos          clean" "$out"
 
-out="$(strip_ansi "$(shui row --width=45 --tag-width=1 --name-width=14 info i Vault 'not checked' --fix='run: acme status once the vault is unlocked and synced')")"
+out="$(strip_ansi "$(shui row --width=45 --tag-width=1 --name-width=14 info i Vault 'not checked' --fix='ask for it once the vault is unlocked and synced')")"
 assert_eq "a long fix hangs under its own first word" \
   "  i Vault          not checked
-    → run: acme status once the vault is
-           unlocked and synced" "$out"
+    → ask for it once the vault is unlocked
+      and synced" "$out"
+
+out="$(strip_ansi "$(shui row --width=30 --tag-width=1 --name-width=14 info i Vault 'not checked' --fix='run: acme status --verify --against=vault')")"
+assert_eq "a command is never broken: it is there to be copied" \
+  "  i Vault          not checked
+    → run: acme status --verify --against=vault" "$out"
 
 _t_results

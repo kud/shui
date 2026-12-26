@@ -272,7 +272,8 @@ returns 1. Two options set the column widths, which pad but never truncate:
 `--fix=<text>` adds the next step on a line of its own under the row, behind an
 arrow, and may be given more than once. A fix that starts with `run: ` is a
 command: the arrow and the verb are muted and the command stays bright, so it
-is the part you read and copy. `--width=N` names the terminal's width instead
+is the part you read and copy, and it is never broken across lines: a fix in
+words wraps, a command does not. `--width=N` names the terminal's width instead
 of asking it.
 
 ```zsh
