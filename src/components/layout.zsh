@@ -89,7 +89,7 @@ _shui_layout() {
       fi
       ;;
     spacer)
-      local n="${1:-1}"
+      local n="${1:-1}" i
       for ((i=0; i<n; i++)); do echo; done
       ;;
     center-text)

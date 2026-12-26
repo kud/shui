@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 _shui_task() {
-  local type="$1" msg
+  local type="$1" msg REPLY
   local -a reply
   shift
   _shui_positional "$@"

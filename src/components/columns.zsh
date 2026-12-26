@@ -52,7 +52,7 @@ _shui_markup() {
   setopt extended_glob
   local text="$1" base="${3:-}" plain="" name rest body REPLY
   local -i max=${2:--1} ok pad
-  local -a seg_style seg_text seg_pad
+  local -a seg_style seg_text seg_pad match mbegin mend
 
   while [[ -n "$text" ]]; do
     if [[ "$text" != *'{'* ]]; then

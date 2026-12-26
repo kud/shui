@@ -98,7 +98,7 @@ _shui_usage_wrap() {
 # caller's `typed`, `hole`, `muted` and `reset`; sets REPLY.
 _shui_usage_paint() {
   emulate -L zsh
-  local rest="$1" out="" pre
+  local rest="$1" out="" pre MATCH MBEGIN MEND
   if [[ -z "${typed}${hole}" ]]; then
     REPLY="$rest"
     return
@@ -150,6 +150,7 @@ _shui_usage() {
   setopt extended_glob
 
   local name="" summary="" see="" arg REPLY
+  local -a reply
   local -i help_row=1 width=0 has_name=0 gi literal=0
   local -a directs=() interactives=() commands=() options=() examples=()
   local -a group_titles=() group_of=() group_rows=()

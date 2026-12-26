@@ -4,7 +4,7 @@ _SHUI_TOTAL_STEPS=0
 _SHUI_CURRENT_STEP=0
 
 _shui_step() {
-  local type="$1"; shift
+  local type="$1" REPLY; shift
   local -a reply
   _shui_positional "$@"; set -- "${reply[@]}"
 
