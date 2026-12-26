@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 _shui_message() {
-  local type="$1" msg
+  local type="$1" msg REPLY
   local -a reply
   shift
   _shui_positional "$@"
@@ -58,7 +58,7 @@ _shui_message_simple() {
 }
 
 _shui_message_emit() {
-  local type="$1" color="$2" icon="$3" msg="$4" lines_before="$5" i
+  local type="$1" color="$2" icon="$3" msg="$4" lines_before="$5" i REPLY
   for ((i=0; i<lines_before; i++)); do echo; done
   if [[ "$type" == "muted" ]]; then
     echo -e - "${color}${msg}${SHUI_RESET}"

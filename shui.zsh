@@ -74,7 +74,7 @@ if [[ -o interactive ]] && (( $+functions[compdef] )); then
 fi
 
 _shui_theme_cmd() {
-  local subcmd="${1:-list}"; shift 2>/dev/null || true
+  local subcmd="${1:-list}" f; shift 2>/dev/null || true
 
   case "$subcmd" in
     list)

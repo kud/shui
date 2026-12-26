@@ -229,6 +229,7 @@ _shui_timeline_set_pending() {
   emulate -L zsh
   setopt extended_glob
   local entry
+  local -a match mbegin mend
   _SHUI_TIMELINE_PENDING=() _SHUI_TIMELINE_PENDING_IDS=()
   for entry in "${(@s:|:)1}"; do
     [[ -n "$entry" ]] || continue
@@ -876,6 +877,7 @@ _shui_timeline_foreign() {
 _shui_timeline_clean() {
   emulate -L zsh
   setopt extended_glob
+  local -a match mbegin mend
   if (( ! glyph[color] )); then
     _shui_timeline_foreign "${1//$'\n'/ }"
     return
@@ -900,6 +902,7 @@ _shui_timeline_wrap() {
   setopt extended_glob
   local -i width=$1 used=0 gap=0 size
   local text="$2" line="" word rest char REPLY
+  local -a match mbegin mend
   reply=("$text")
   (( width > 0 )) || return 0
   _shui_timeline_width "$text"
@@ -954,6 +957,7 @@ _shui_timeline_contain() {
   setopt extended_glob
   local color="" link="" rest before after code
   local -i i
+  local -a match mbegin mend
   [[ "${(j::)reply}" == *$'\e'* ]] || return 0
   for (( i = 1; i <= $#reply; i++ )); do
     before="${link}${color}"

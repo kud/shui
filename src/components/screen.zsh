@@ -446,6 +446,7 @@ _shui_screen_bar_hints() {
   setopt extended_glob
   local text="$1" bg="$2" key="$3" word="$4" out="" hint
   local before
+  local -a match mbegin mend
   while [[ -n "$text" ]]; do
     before=$text
     if [[ "$text" == (#b)([^ ]##)(*) ]]; then

@@ -14,7 +14,7 @@ _shui_require_tty() {
 }
 
 _shui_confirm() {
-  local default="n"
+  local default="n" REPLY MATCH MBEGIN MEND
   local prompt="Are you sure?"
 
   while [[ $# -gt 0 ]]; do
@@ -53,7 +53,7 @@ _shui_select() {
   [[ "$1" == -- ]] && shift
   local prompt="$1"; shift
   local -a options=("$@")
-  local opt
+  local opt REPLY MATCH MBEGIN MEND
 
   printf '%s%s%s\n' \
     "$SHUI_BOLD" "$prompt" "$SHUI_RESET" >&2
@@ -453,9 +453,9 @@ _shui_multiselect() {
   emulate -L zsh
   local _shui_columns="" _shui_header="" _shui_keys="" _shui_details_name="" _shui_footer=""
   local _shui_groups_name="" _shui_bind="" _shui_detail_fn="" _shui_detail_h="" _shui_selected_name=""
-  local _shui_resume="" _shui_state="" _shui_e
+  local _shui_resume="" _shui_state="" _shui_e REPLY MATCH MBEGIN MEND
   local -i _shui_has_columns=0 _shui_has_details=0 _shui_has_keys=0 _shui_picker_on=0
-  local -a _shui_details _shui_spec _shui_groups _shui_selected_ids
+  local -a _shui_details _shui_spec _shui_groups _shui_selected_ids reply
 
   while (( $# )); do
     case "$1" in
@@ -660,7 +660,7 @@ _shui_multiselect_footer() {
 # Named rules (email/url/number) plus an arbitrary-regex fallback, so it stays
 # unit-testable in isolation while _shui_input owns the prompt/retry loop.
 _shui_validate_value() {
-  local rule="$1" value="$2"
+  local rule="$1" value="$2" MATCH MBEGIN MEND
   case "$rule" in
     email)  [[ "$value" =~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' ]] ;;
     url)    [[ "$value" =~ '^https?://[^[:space:]]+$' ]] ;;

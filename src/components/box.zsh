@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 _shui_box() {
-  local title=""
+  local title="" line
   local -a content_lines=()
   local -i literal=0
 

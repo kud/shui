@@ -19,7 +19,7 @@ _shui_banner() {
   # An empty glyph (SHUI_ICONS=none) takes its cell and its gutter with it, and
   # the lines below follow the title in rather than staying indented under a
   # cell that is not there.
-  local first=true indent="     "
+  local first=true indent="     " line
   [[ -z "$icon" ]] && indent="  "
   for line in "${content_lines[@]}"; do
     if $first; then
