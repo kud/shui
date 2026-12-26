@@ -157,7 +157,7 @@ BLOCKS
   shui box [--title=<title>] <content>
   shui banner <type> <title> [content]
   shui table [--sep=<char>] <header> [<row>…]
-  shui row [--tag-width=N] [--name-width=N] <variant> <tag> <name> [<detail>]
+  shui row [--tag-width=N] [--name-width=N] [--fix=<text>]… [--width=N] <variant> <tag> <name> [<detail>]
   shui usage --name=<cmd> [--summary=<text>] [--direct=<form>]… [--interactive=<form>[|<note>]]…
              [--command=<term>|<desc>]… [--option=<term>|<desc>]… [--example=<cmd>[|<note>]]…
              [--group=<Title> --row=<term>|<desc>…]… [--see=<text>] [--no-help-row] [--width=N]
@@ -320,8 +320,11 @@ _shui_help_cmd() {
       echo "Pipe-separated columns by default. Use --sep to change delimiter."
       echo "Example: shui table --sep=, \"Name,Age\" \"Alice,30\"" ;;
     row)
-      echo "Usage: shui row [--tag-width=N] [--name-width=N] <variant> <tag> <name> [<detail>]"
+      echo "Usage: shui row [--tag-width=N] [--name-width=N] [--fix=<text>]… [--width=N] <variant> <tag> <name> [<detail>]"
       echo "A streaming status row: coloured tag, white name, muted detail."
+      echo "  --fix    the next step, on its own arrowed line; 'run: <command>' keeps the command bright"
+      echo "  --width  the terminal's width, instead of asking it"
+      echo "A detail wraps at a word and hangs under itself; under 60 columns the fix sits under the name."
       echo "Variants: success error warning info muted"
       echo "Unlike table, rows print as they happen — for reporting item by item."
       echo "Example: shui row success added GITHUB_TOKEN \"stored in the vault\"" ;;

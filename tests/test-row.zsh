@@ -98,4 +98,98 @@ _t_section "width overrides"
 out="$(strip_ansi "$(shui row --tag-width=4 --name-width=6 muted ok NAME detail)")"
 assert_contains "custom widths still separate columns" "ok   NAME   detail" "$out"
 
+# ---------------------------------------------------------------------------
+_t_section "wrapping"
+# ---------------------------------------------------------------------------
+
+# A pipe has no edge: one row is one line, however long, as it always was.
+long="stored in the vault, where it has always been and always will be"
+out="$(strip_ansi "$(shui row success added GITHUB_TOKEN "$long")")"
+assert_eq "a pipe is never wrapped" \
+  "  added     GITHUB_TOKEN                 $long" "$out"
+
+# The detail column starts at 2 + 9 + 1 + 28 + 1 = 41, so 80 columns leave 39.
+out="$(strip_ansi "$(shui row --width=80 success added GITHUB_TOKEN "$long")")"
+assert_eq "a detail breaks at a word and hangs under itself" \
+  "  added     GITHUB_TOKEN                 stored in the vault, where it has
+                                         always been and always will be" "$out"
+
+out="$(strip_ansi "$(shui row --width=80 success added GITHUB_TOKEN 'stored in the vault')")"
+assert_eq "a detail that fits is the line it always was" \
+  "  added     GITHUB_TOKEN                 stored in the vault" "$out"
+
+for w in 80 45 24; do
+  widest=0
+  for line in "${(@f)$(strip_ansi "$(shui row --width=$w --tag-width=1 --name-width=14 warning ! Vault "$long" --fix="run: acme status --verify-everything-there-is")")}"; do
+    (( ${#line} > widest )) && widest=${#line}
+  done
+  (( widest <= w )) && _t_pass "no line runs past $w columns" \
+                    || _t_fail "no line runs past $w columns (widest $widest)"
+done
+
+shui row --width=wide muted same NAME detail >/dev/null 2>&1
+[[ $? -ne 0 ]] && _t_pass "--width wants a number" || _t_fail "--width wants a number"
+
+# ---------------------------------------------------------------------------
+_t_section "the fix"
+# ---------------------------------------------------------------------------
+
+out="$(strip_ansi "$(shui row --width=120 --tag-width=1 --name-width=14 warning ! 'Git identity' missing --fix='run: acme identity')")"
+assert_eq "wide: the fix sits under the detail it answers" \
+  "  ! Git identity   missing
+                   → run: acme identity" "$out"
+
+out="$(strip_ansi "$(shui row --tag-width=1 --name-width=14 warning ! 'Git identity' missing --fix='run: acme identity')")"
+assert_eq "a pipe draws the wide form" \
+  "  ! Git identity   missing
+                   → run: acme identity" "$out"
+
+out="$(shui row --width=120 --tag-width=1 --name-width=14 warning ! Vault stale --fix='run: acme backup')"
+assert_contains "the command is left bright, after a muted arrow and verb" \
+  "→ run: ${SHUI_RESET}acme backup" "$out"
+
+out="$(strip_ansi "$(shui row --width=120 --tag-width=1 --name-width=14 warning ! Repos '2 unpushed' --fix='acme status --repos' --fix='then push them')")"
+assert_eq "each fix takes its own line" \
+  "  ! Repos          2 unpushed
+                   → acme status --repos
+                   → then push them" "$out"
+
+# ---------------------------------------------------------------------------
+_t_section "narrow form"
+# ---------------------------------------------------------------------------
+
+out="$(strip_ansi "$(shui row --width=45 --tag-width=1 --name-width=14 warning ! 'Git identity' missing --fix='run: acme identity')")"
+assert_eq "under 60 columns the fix moves under the name" \
+  "  ! Git identity   missing
+    → run: acme identity" "$out"
+
+assert_eq "the threshold is public" "60" "$SHUI_NARROW_COLUMNS"
+out="$(strip_ansi "$(shui row --width=59 --tag-width=1 --name-width=14 muted - Vault ok --fix=x)")"
+assert_contains "59 columns is narrow" $'\n    → x' "$out"
+out="$(strip_ansi "$(shui row --width=60 --tag-width=1 --name-width=14 muted - Vault ok --fix=x)")"
+assert_contains "60 columns is not" $'\n                   → x' "$out"
+
+out="$(strip_ansi "$(shui row --width=45 --tag-width=1 --name-width=14 success + Repos '0 scanned, all of them pushed and clean')")"
+assert_eq "a detail keeps its column while the column is worth having" \
+  "  + Repos          0 scanned, all of them
+                   pushed and clean" "$out"
+
+# 30 columns leave the detail 11: under the least a wrapped column is worth.
+out="$(strip_ansi "$(shui row --width=30 --tag-width=1 --name-width=14 success + Repos '0 scanned, all of them pushed and clean' --fix='run: acme status')")"
+assert_eq "a detail column too narrow to read gives up its place" \
+  "  + Repos
+    0 scanned, all of them
+    pushed and clean
+    → run: acme status" "$out"
+
+out="$(strip_ansi "$(shui row --width=30 --tag-width=1 --name-width=14 success + Repos clean)")"
+assert_eq "a detail that fits stays beside its name at any width" \
+  "  + Repos          clean" "$out"
+
+out="$(strip_ansi "$(shui row --width=45 --tag-width=1 --name-width=14 info i Vault 'not checked' --fix='run: acme status once the vault is unlocked and synced')")"
+assert_eq "a long fix hangs under its own first word" \
+  "  i Vault          not checked
+    → run: acme status once the vault is
+           unlocked and synced" "$out"
+
 _t_results

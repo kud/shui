@@ -13,6 +13,47 @@ _shui_util() {
   esac
 }
 
+# Under this many columns a component draws its narrow form. Public: a caller
+# that lays out around a component reads it rather than writing 60.
+typeset -gi SHUI_NARROW_COLUMNS=60
+
+# The least room a wrapped column is worth: under it the text takes the line
+# below instead of a ribbon three words wide.
+typeset -gi _SHUI_WRAP_MIN=16
+
+# Columns of the terminal behind file descriptor $1, or 0 when it is not one:
+# a pipe has no edge, so nothing sent down it is ever wrapped. Sets REPLY.
+_shui_cols_of() {
+  local -a reply
+  REPLY=0
+  [[ -t ${1:-1} ]] || return 0
+  _shui_tty_size
+  REPLY=$reply[2]
+}
+
+# _shui_wrap_hang <cols> <prefix> <text>: <prefix><text> for a terminal <cols>
+# wide, broken at a word, later lines hanging under the first character of
+# <text>. Left whole when <cols> is 0, when it fits, when the room after the
+# prefix is under _SHUI_WRAP_MIN, and when the text carries a backslash or a
+# newline of its own (`echo -e` reads those, and a line count made here would
+# be wrong). Sets reply to the lines.
+_shui_wrap_hang() {
+  emulate -L zsh
+  local -i cols=$1 hang
+  local prefix="$2" text="$3" line REPLY
+  local -a lines
+  reply=("${prefix}${text}")
+  (( cols > 0 )) || return 0
+  [[ "$text" == *[\\$'\n']* ]] && return 0
+  _shui_timeline_width "$prefix"
+  hang=$REPLY
+  (( cols - hang >= _SHUI_WRAP_MIN )) || return 0
+  _shui_timeline_wrap $(( cols - hang )) "$text"
+  lines=("${reply[@]}")
+  reply=("${prefix}${lines[1]}")
+  for line in "${lines[@]:1}"; do reply+=("${(l:hang:)}${line}"); done
+}
+
 # The terminal's rows and columns, asked of the tty itself on every call:
 # $LINES and $COLUMNS are 0 in a script and stale after a resize, and the value
 # loaded at source time is stale by definition. Sets reply=(rows cols); with no
