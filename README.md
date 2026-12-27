@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon.png" width="128" alt="shui icon" />
+<img src="assets/icon.svg" width="128" alt="shui icon" />
 
 ![Zsh](https://img.shields.io/badge/Zsh-5.0%2B-F15A24?style=flat-square&logo=gnu-bash&logoColor=white)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-22C55E?style=flat-square)
