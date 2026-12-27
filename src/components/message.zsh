@@ -15,12 +15,24 @@ _shui_message() {
     info)    icon="$SHUI_ICON_INFO"    color="$SHUI_COLOR_INFO"    ;;
   esac
 
-  _shui_icon_cell "$color" "$icon"
   if [[ "$type" == (error|warning) ]]; then
-    echo -e - "${REPLY}${msg}" >&2
+    _shui_message_lines "$color" "$icon" "$msg" >&2
   else
-    echo -e - "${REPLY}${msg}"
+    _shui_message_lines "$color" "$icon" "$msg"
   fi
+}
+
+# The message behind its icon cell, wrapped at a word for the terminal on
+# stdout, later lines hanging under the first word. The caller redirects, so
+# stdout here is where the message goes.
+_shui_message_lines() {
+  local color="$1" icon="$2" msg="$3" line REPLY
+  local -a reply
+  _shui_icon_cell "$color" "$icon"
+  local cell="$REPLY"
+  _shui_cols_of 1
+  _shui_wrap_hang $REPLY "$cell" "$msg"
+  for line in "${reply[@]}"; do echo -e - "$line"; done
 }
 
 _shui_message_dispatch() {
@@ -61,9 +73,14 @@ _shui_message_emit() {
   local type="$1" color="$2" icon="$3" msg="$4" lines_before="$5" i REPLY
   for ((i=0; i<lines_before; i++)); do echo; done
   if [[ "$type" == "muted" ]]; then
-    echo -e - "${color}${msg}${SHUI_RESET}"
+    # The indent a caller typed is the hanging indent: a muted line under a
+    # heading keeps its margin on every line it wraps to.
+    local margin="${msg%%[^ ]*}" line
+    local -a reply
+    _shui_cols_of 1
+    _shui_wrap_hang $REPLY "$margin" "${msg#"$margin"}"
+    for line in "${reply[@]}"; do echo -e - "${color}${line}${SHUI_RESET}"; done
   else
-    _shui_icon_cell "$color" "$icon"
-    echo -e - "${REPLY}${msg}"
+    _shui_message_lines "$color" "$icon" "$msg"
   fi
 }
