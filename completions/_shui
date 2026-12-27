@@ -52,6 +52,9 @@ _shui() {
     'lead:arrowed key fact with tag and hint'
     'fields:label, value and source tag columns'
     'usage:command help in one consistent shape'
+    'kv:aligned key/value block'
+    'list:bulleted list with an optional state header'
+    'tally:one-line summary of counts per state'
     # progress
     'progress:render a progress bar'
     'spinner:run a command under a spinner'
