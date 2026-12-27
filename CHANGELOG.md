@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.21.0] — 2026-12-27
+
+Follows the CLI design system v0.8.0.
+
+### ✨ Features
+
+- **`shui row` narrow form and `--fix` (`kud/shui#50`)**: word-wrapped details with hanging indents, repeatable `--fix=<text>` lines (preserving commands verbatim), `--detail=variant`, `--width=N`, and automatic narrow layout below 60 columns.
+- **Summary blocks (`kud/shui#12`)**: added `shui kv` (aligned label/value facts without colons), `shui list` (indented bulleted/state list with optional `--label` header and count), and `shui tally` (single-line state count summary dropping zeros by default).
+
+### 🎨 Design & Spec
+
+- Synced vendored spec tokens and cases to `kud/cli-design-system@v0.8.0` (`kud/shui#51`).
+- Replaced the 1.03 MB root `icon.png` with a canonical 512x512 editorial SVG at `assets/icon.svg` (`kud/shui#52`).
+
+---
+
 ## [1.20.0] — 2026-12-26
 
 ### ✨ Features
