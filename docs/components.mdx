@@ -72,6 +72,65 @@ shui divider
 shui spacer
 ```
 
+## ❝ Quote
+
+A gutter in front of words that are not your script's own: a log excerpt, or another program's command and output.
+
+```zsh
+shui quote --label="from codex · 14:02" "first line" "second line"
+shui quote --label="build log" - < build.log      # - reads stdin
+```
+
+### `shui quote run`
+
+Quotes the command line, runs the command, and returns its exit code. It draws no ending, so your script keeps its own control flow.
+
+```zsh
+if shui quote run -- gem update; then
+  shui quote end ok "Installed gems updated"
+else
+  shui quote end fail "gem update failed" --code=$?
+fi
+```
+
+```
+  ┆ gem update
+  ┆ Updating installed gems
+  ┆ Updating rbs
+✓ Installed gems updated
+```
+
+| Option | Effect |
+| --- | --- |
+| `--label=<text>` | what is shown above the output instead of the command line; empty shows nothing |
+| `--plain` | leave the command on the real terminal, in this shell; only the command line is quoted |
+| `--pipe` | for a shell function: run it in a subshell piped through the gutter |
+
+**When the output is quoted.** On macOS, in a terminal at least 24 columns wide and with `perl` available, an external command runs in a pseudo-terminal four columns narrower (`/usr/bin/script`). Colours, progress bars and redraws survive, long lines wrap inside the gutter, and the exit code is the command's.
+
+**When it is not.** Everywhere else the command runs as if you had typed it, with its output left as it is: piped output and CI, Linux and Termux, a narrow terminal, and shell functions or builtins without `--pipe`.
+
+**Passwords and questions.** Give a step that may ask for either `--plain`. `sudo` usually remembers a password per terminal, so inside a new pseudo-terminal it asks again. A question you did not expect is still shown, behind the gutter, and what you type reaches it.
+
+**Worth knowing.**
+
+- Standard error joins standard output inside the pseudo-terminal. Redirect either one away and the command runs plain.
+- The inner width is fixed when the command starts.
+- Keys typed while it runs go to the command.
+- `--pipe` runs in a subshell: variables it sets are lost, and it no longer sees a terminal.
+
+### `shui quote end`
+
+```zsh
+shui quote end ok   "Installed gems updated"          # muted text
+shui quote end warn "Some extensions did not upgrade" # stderr
+shui quote end fail "gem update failed" --code=1      # stderr, adds "· exit 1"
+```
+
+An ending never carries the gutter: it is your script speaking again.
+
+---
+
 ## 🖥️ Screen
 
 Renders a section header, runs a command, then prints elapsed time. Returns the
