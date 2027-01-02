@@ -139,6 +139,9 @@ LAYOUT
   shui divider [--char=C] [--width=N] [--color=<type>]
   shui fence [label] [--char=C] [--color=<type>]
   shui hr
+  shui quote [--label=<text>] [line…|-]
+  shui quote run [--label=<text>] [--plain|--pipe] -- <command> [args…]
+  shui quote end ok|warn|fail <message> [--code=N]
   shui center-text <text> [--width=N]
   shui spacer [n]
   shui screen <title> -- <command> [args…]
@@ -504,6 +507,7 @@ shui() {
     box)          _shui_box         "$@" ;;
     banner)       _shui_banner      "$@" ;;
     table)        _shui_table       "$@" ;;
+    quote)        _shui_quote       "$@" ;;
     row)          _shui_row         "$@" ;;
     headline)     _shui_headline    "$@" ;;
     lead)         _shui_lead        "$@" ;;
