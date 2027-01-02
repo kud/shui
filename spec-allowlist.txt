@@ -51,7 +51,6 @@ title-install
 title-update
 set-total-steps
 next-step
-timeline
 loader
 typewriter
 fade-in

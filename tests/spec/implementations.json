@@ -1,5 +1,5 @@
 {
-  "spec": "0.8.0",
+  "spec": "0.10.0",
   "implementations": {
     "shui": {
       "repo": "kud/shui",
@@ -11,7 +11,9 @@
         "row",
         "kv",
         "list",
-        "tally"
+        "tally",
+        "timeline",
+        "quote"
       ],
       "knownGaps": [
         "Colours hard-coded as ANSI codes, no truecolour layer: success is 32 where the spec says 79.",
@@ -39,10 +41,10 @@
         "help",
         "grid",
         "split-pane",
-        "confirm-dialog"
+        "confirm-dialog",
+        "timeline"
       ],
       "knownGaps": [
-        "Timeline lacks secret, plan and pending rows, and its fixture copy misses plan-changed.",
         "The command palette draws descriptions, trails, the counter and its rules with the terminal's faint attribute, not the muted and dim roles.",
         "No streaming report row: `SelectableRow` is a cursor row in a list.",
         "Tabs draws the warning with the Nerd Font glyph in every glyph set but ASCII."
@@ -431,11 +433,11 @@
     {
       "group": "Motion",
       "component": "timeline",
-      "spec": "planned",
+      "spec": "v0.9.0",
       "shui": "`shui timeline`",
       "inkUi": "`createTimeline`",
-      "notes": "Shared fixtures exist; ink-ui lacks secret, plan and pending rows. Moves here next.",
-      "accessibility": "shui: its spinner ignores NO_MOTION."
+      "notes": "Both kits implement the full contract (`start`, `step`, `skip`, `plan`, `note`, `raw`, `confirm`, `secret`, `end`, `id:Label`, pending tail) and share all 12 fixtures byte-for-byte.",
+      "accessibility": "Spec: every state is a one-cell glyph plus a word, never colour alone, with ASCII and piped fallbacks. shui: its spinner ignores NO_MOTION."
     },
     {
       "group": "Motion",
@@ -512,10 +514,10 @@
     {
       "group": "Layout",
       "component": "quote",
-      "spec": "v0.8.0",
-      "shui": "missing",
+      "spec": "v0.10.0",
+      "shui": "`shui quote`",
       "inkUi": "`Quote`",
-      "notes": "Fenced block with a repeating left border gutter (`┆`, `:` in ASCII) that survives line wrapping.",
+      "notes": "Fenced block with a repeating left border gutter (`┆`, `:` in ASCII) that survives line wrapping. v0.10.0 adds a command with its live output and a one-line ending; shui implements both, ink-ui the static block.",
       "accessibility": "Spec: the gutter glyph carries the fence under NO_COLOR and ASCII."
     },
     {

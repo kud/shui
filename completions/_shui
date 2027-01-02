@@ -36,6 +36,7 @@ _shui() {
     'divider:full-width horizontal rule'
     'hr:horizontal rule'
     'spacer:blank lines'
+    'quote:a gutter for another program’s words and output'
     'center-text:centre text in the terminal'
     'fence:labelled fence line'
     'screen:full screen (enter, frame, leave), or a header and a timed command'
@@ -123,6 +124,22 @@ _shui() {
         badge)
           local -a badge_types=($types prod)
           _describe -t types 'type' badge_types ;;
+        quote)
+          if [[ ${line[2]:-} == run ]]; then
+            _arguments \
+              '--label=[line shown above the output]:label:' \
+              '--plain[keep the real terminal, output left as it is]' \
+              '--pipe[pipe a shell function through the gutter]' \
+              '*::command:_normal'
+          elif [[ ${line[2]:-} == end ]]; then
+            _arguments '--code=[exit status to name]:status:' '2:state:(ok warn fail)' '3:message:'
+          else
+            local -a subs=(
+              'run:run a command behind the gutter'
+              'end:the line that closes it'
+            )
+            _describe -t subcommands 'quote subcommand' subs
+          fi ;;
         screen)
           local -a subs=(
             'enter:switch to the full screen and draw the frame'
