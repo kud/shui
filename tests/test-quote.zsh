@@ -53,6 +53,16 @@ assert_eq "no gutter on an ending" "✓ Done" "$(_plain_run 'shui quote end ok D
 assert_eq "unknown state" 2 "$(_plain_run 'shui quote end nope x 2>/dev/null; print $?')"
 
 # ---------------------------------------------------------------------------
+_t_section "a command and its ending (spec cases)"
+
+assert_eq "command" $'  ┆ gem update\n  ┆ Updating installed gems\n  ┆ Updating rbs\n✓ Installed gems updated' \
+  "$(_plain_run 'shui quote --label="gem update" "Updating installed gems" "Updating rbs"; shui quote end ok "Installed gems updated"')"
+assert_eq "command-failed" $'  ┆ gem update\n  ┆ ERROR:  Error installing rbs\n✗ gem update failed · exit 1' \
+  "$(_plain_run 'shui quote --label="gem update" "ERROR:  Error installing rbs"; shui quote end fail "gem update failed" --code=1 2>&1')"
+assert_eq "command-ascii" $'  : gem update\n  : ERROR:  Error installing rbs\nx gem update failed - exit 1' \
+  "$(SHUI_ICONS=ascii _plain_run 'shui quote --label="gem update" "ERROR:  Error installing rbs"; shui quote end fail "gem update failed" --code=1 2>&1')"
+
+# ---------------------------------------------------------------------------
 _t_section "run without a terminal"
 
 assert_eq "command line quoted, output untouched" $'  ┆ printf a\\nb\na\nb' \
