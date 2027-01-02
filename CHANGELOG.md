@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 
 ---
 
+## [1.22.0] — 2027-01-02
+
+Follows the CLI design system v0.10.0.
+
+### ✨ Features
+
+- **`shui quote` (`kud/shui#55`)**: a `┆` gutter (`:` in ASCII) in front of words that are not the app's own. `shui quote run -- <command>` shows the command line and its output behind the gutter, keeping colours, progress bars and the exit code; `--plain` leaves a step that may ask for a password on the real terminal, and `--pipe` covers shell functions. `shui quote end ok|warn|fail` closes the block. The live gutter is macOS only; elsewhere the output is left as it is.
+
+### 🎨 Design & Spec
+
+- Synced vendored spec tokens and cases to `kud/cli-design-system@v0.10.0`; `timeline` is now a specified component.
+
+### 🐛 Fixes
+
+- Added the missing caller-variable probes for `kv`, `list` and `tally` (`kud/shui#54`).
+
+---
+
 ## [1.21.0] — 2026-12-27
 
 Follows the CLI design system v0.8.0.
